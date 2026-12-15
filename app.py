@@ -4,8 +4,9 @@ from zoneinfo import ZoneInfo
 from urllib.parse import parse_qsl
 
 import asyncpg
+import httpx
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
@@ -26,6 +27,7 @@ RARITY_POINTS = {
 }
 app = FastAPI(title="Kachi Mini App")
 pool = None
+_avatar_cache = {}
 
 def validate_init_data(init_data: str) -> dict:
     if not init_data:
@@ -182,6 +184,95 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
              "cards": int(r["counted_cards"]), "popular": int(r["popular"])}
             for r in rows
         ]}
+
+
+@app.get("/api/avatar/{target_user_id}")
+async def avatar(target_user_id: int, user=__import__("fastapi").Depends(auth_user)):
+    """Return the current Telegram profile photo for a Top 3 user without exposing BOT_TOKEN."""
+    cached = _avatar_cache.get(target_user_id)
+    now = datetime.now().timestamp()
+    if cached and cached["expires"] > now:
+        return Response(content=cached["content"], media_type=cached["media_type"],
+                        headers={"Cache-Control": "public, max-age=300"})
+
+    # Only allow avatars for users currently present in the Top 3 ranking.
+    async with pool.acquire() as c:
+        allowed = await c.fetchval("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM (
+                    SELECT u.user_id,
+                           COALESCE(SUM(CASE WHEN lower(trim(cards.rarity)) IN
+                               ('supreme','cataphract','crossverse','monster','divine','legendary','rare','uncommon','common')
+                               THEN uc.amount ELSE 0 END),0) AS counted_cards,
+                           COALESCE(SUM(uc.amount * CASE
+                               WHEN lower(trim(cards.rarity))='supreme' THEN 9
+                               WHEN lower(trim(cards.rarity))='cataphract' THEN 8
+                               WHEN lower(trim(cards.rarity))='crossverse' THEN 7
+                               WHEN lower(trim(cards.rarity))='monster' THEN 6
+                               WHEN lower(trim(cards.rarity))='divine' THEN 5
+                               WHEN lower(trim(cards.rarity))='legendary' THEN 4
+                               WHEN lower(trim(cards.rarity))='rare' THEN 3
+                               WHEN lower(trim(cards.rarity))='uncommon' THEN 2
+                               WHEN lower(trim(cards.rarity))='common' THEN 1
+                               ELSE 0 END),0) AS score
+                    FROM users u
+                    JOIN user_cards uc ON uc.user_id=u.user_id
+                    JOIN cards ON cards.card_id=uc.card_id
+                    GROUP BY u.user_id
+                    HAVING COALESCE(SUM(uc.amount * CASE
+                               WHEN lower(trim(cards.rarity))='supreme' THEN 9
+                               WHEN lower(trim(cards.rarity))='cataphract' THEN 8
+                               WHEN lower(trim(cards.rarity))='crossverse' THEN 7
+                               WHEN lower(trim(cards.rarity))='monster' THEN 6
+                               WHEN lower(trim(cards.rarity))='divine' THEN 5
+                               WHEN lower(trim(cards.rarity))='legendary' THEN 4
+                               WHEN lower(trim(cards.rarity))='rare' THEN 3
+                               WHEN lower(trim(cards.rarity))='uncommon' THEN 2
+                               WHEN lower(trim(cards.rarity))='common' THEN 1
+                               ELSE 0 END),0) > 0
+                    ORDER BY score DESC, u.user_id ASC
+                    LIMIT 3
+                ) top_users
+                WHERE top_users.user_id=$1
+            )
+        """, target_user_id)
+    if not allowed:
+        raise HTTPException(404, "ဒီ User က Top 3 ထဲမှာ မရှိတော့ပါ။")
+
+    api_base = f"https://api.telegram.org/bot{BOT_TOKEN}"
+    file_base = f"https://api.telegram.org/file/bot{BOT_TOKEN}"
+    async with httpx.AsyncClient(timeout=15) as client:
+        photos_response = await client.get(
+            f"{api_base}/getUserProfilePhotos",
+            params={"user_id": target_user_id, "limit": 1}
+        )
+        if photos_response.status_code != 200:
+            raise HTTPException(502, "Telegram Profile Photo မရယူနိုင်ပါ။")
+        photos_data = photos_response.json()
+        if not photos_data.get("ok") or not photos_data.get("result", {}).get("photos"):
+            raise HTTPException(404, "ဒီ User မှာ Profile Photo မရှိပါ။")
+        # Last item is generally the largest available size.
+        photo = photos_data["result"]["photos"][0][-1]
+        file_response = await client.get(
+            f"{api_base}/getFile", params={"file_id": photo["file_id"]}
+        )
+        file_data = file_response.json()
+        if not file_data.get("ok"):
+            raise HTTPException(502, "Telegram Profile Photo File မရယူနိုင်ပါ။")
+        file_path = file_data["result"]["file_path"]
+        image_response = await client.get(f"{file_base}/{file_path}")
+        if image_response.status_code != 200:
+            raise HTTPException(502, "Profile Photo ကို Download မလုပ်နိုင်ပါ။")
+        content_type = image_response.headers.get("content-type", "image/jpeg")
+        content = image_response.content
+
+    _avatar_cache[target_user_id] = {
+        "content": content, "media_type": content_type, "expires": now + 300
+    }
+    return Response(content=content, media_type=content_type,
+                    headers={"Cache-Control": "public, max-age=300"})
+
 
 @app.post("/api/popular/{receiver_id}")
 async def give_popular(receiver_id: int, user=__import__("fastapi").Depends(auth_user)):
