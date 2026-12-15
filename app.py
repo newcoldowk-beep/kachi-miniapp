@@ -54,6 +54,15 @@ app = FastAPI(title="Kachi Mini App")
 pool = None
 _avatar_cache = {}
 ANIMALS = ['🦊', '🐼', '🐻', '🐨', '🐯', '🦁', '🐸', '🐵', '🐰', '🐱', '🐶', '🐺', '🦄', '🐧', '🦉', '🦋', '🐢', '🐬', '🦖', '🐙']
+AVATAR_CATALOG = [
+    {"key": "kitsune", "name": "Frost Kitsune", "price": 3000, "tier": "RARE"},
+    {"key": "wolf", "name": "Night Wolf", "price": 5000, "tier": "ELITE"},
+    {"key": "tiger", "name": "Jade Tiger", "price": 8000, "tier": "EPIC"},
+    {"key": "dragon", "name": "Inferno Dragon", "price": 10000, "tier": "LEGEND"},
+    {"key": "phoenix", "name": "Astral Phoenix", "price": 25000, "tier": "MYTHIC"},
+    {"key": "celestial", "name": "Celestial Sovereign", "price": 50000, "tier": "DIVINE"},
+]
+AVATAR_BY_KEY = {item["key"]: item for item in AVATAR_CATALOG}
 
 def validate_init_data(init_data: str) -> dict:
     if not init_data:
@@ -91,6 +100,17 @@ async def startup():
             CREATE TABLE IF NOT EXISTS miniapp_profiles (
                 user_id BIGINT PRIMARY KEY,
                 animal TEXT NOT NULL
+            );
+            CREATE TABLE IF NOT EXISTS miniapp_avatar_purchases (
+                user_id BIGINT NOT NULL,
+                avatar_key TEXT NOT NULL,
+                purchased_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                PRIMARY KEY(user_id, avatar_key)
+            );
+            CREATE TABLE IF NOT EXISTS miniapp_avatar_equipped (
+                user_id BIGINT PRIMARY KEY,
+                avatar_key TEXT NOT NULL,
+                equipped_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
             CREATE TABLE IF NOT EXISTS miniapp_popular_totals (
                 user_id BIGINT PRIMARY KEY,
@@ -150,6 +170,9 @@ async def me(user=__import__("fastapi").Depends(auth_user)):
         popular_total = await c.fetchval(
             "SELECT total FROM miniapp_popular_totals WHERE user_id=$1", user["id"]
         )
+        equipped_avatar = await c.fetchval(
+            "SELECT avatar_key FROM miniapp_avatar_equipped WHERE user_id=$1", user["id"]
+        )
     today = datetime.now(TZ).date()
     last = claim["last_claim_date"] if claim else None
     streak = claim["streak_day"] if claim else 0
@@ -165,7 +188,8 @@ async def me(user=__import__("fastapi").Depends(auth_user)):
     ]
     return {
         "user_id": user["id"], "name": display_name, "coins": int(row["coins"] or 0),
-        "animal": profile["animal"], "score": int(stats["score"] or 0),
+        "animal": profile["animal"], "avatar_key": equipped_avatar,
+        "score": int(stats["score"] or 0),
         "cards": int(stats["cards"] or 0), "popular": int(popular_total or 0),
         "rarities": rarity_details,
         "today": today.isoformat(), "claimed_today": claimed_today,
@@ -212,13 +236,15 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
                    COALESCE(SUM(uc.amount * ({POINTS_CASE_SQL})),0)::BIGINT AS score,
                    COALESCE(SUM(CASE WHEN ({RARITY_CASE_SQL}) IS NOT NULL
                        THEN uc.amount ELSE 0 END),0)::BIGINT AS counted_cards,
-                   COALESCE(p.total,0)::BIGINT AS popular
+                   COALESCE(p.total,0)::BIGINT AS popular,
+                   ae.avatar_key AS avatar_key
             FROM users u
             JOIN user_cards uc ON uc.user_id=u.user_id AND uc.amount > 0
             JOIN cards c ON c.card_id=uc.card_id
             LEFT JOIN miniapp_popular_totals p ON p.user_id=u.user_id
             LEFT JOIN miniapp_profiles mp ON mp.user_id=u.user_id
-            GROUP BY u.user_id,u.name,u.username,p.total,mp.animal
+            LEFT JOIN miniapp_avatar_equipped ae ON ae.user_id=u.user_id
+            GROUP BY u.user_id,u.name,u.username,p.total,mp.animal,ae.avatar_key
             HAVING COALESCE(SUM(uc.amount * ({POINTS_CASE_SQL})),0) > 0
             ORDER BY score DESC, counted_cards DESC, u.user_id ASC
             LIMIT 15
@@ -232,6 +258,7 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
             )
             results.append({
                 "user_id": int(r["user_id"]), "name": r["name"], "animal": profile["animal"],
+                "avatar_key": r["avatar_key"],
                 "score": int(r["score"]), "cards": int(r["counted_cards"]),
                 "popular": int(r["popular"])
             })
@@ -318,6 +345,80 @@ async def get_avatar(target_user_id: int, user=__import__("fastapi").Depends(aut
         raise
     except Exception:
         raise HTTPException(404, "Telegram Profile Photo မရရှိပါ။")
+
+
+@app.get("/api/avatars")
+async def list_avatars(user=__import__("fastapi").Depends(auth_user)):
+    async with pool.acquire() as c:
+        account = await c.fetchrow("SELECT coins FROM users WHERE user_id=$1", user["id"])
+        if not account:
+            raise HTTPException(404, "Bot account မတွေ့ပါ။")
+        owned_rows = await c.fetch(
+            "SELECT avatar_key FROM miniapp_avatar_purchases WHERE user_id=$1", user["id"]
+        )
+        equipped = await c.fetchval(
+            "SELECT avatar_key FROM miniapp_avatar_equipped WHERE user_id=$1", user["id"]
+        )
+    owned = {r["avatar_key"] for r in owned_rows}
+    return {
+        "coins": int(account["coins"] or 0), "equipped": equipped,
+        "avatars": [
+            {**item, "owned": item["key"] in owned, "equipped": item["key"] == equipped,
+             "image": f"/static/avatars/{item['key']}.webp"}
+            for item in AVATAR_CATALOG
+        ]
+    }
+
+
+@app.post("/api/avatar/buy/{avatar_key}")
+async def buy_avatar(avatar_key: str, user=__import__("fastapi").Depends(auth_user)):
+    item = AVATAR_BY_KEY.get(avatar_key)
+    if not item:
+        raise HTTPException(404, "Avatar မတွေ့ပါ။")
+    async with pool.acquire() as c:
+        async with c.transaction():
+            account = await c.fetchrow(
+                "SELECT coins FROM users WHERE user_id=$1 FOR UPDATE", user["id"]
+            )
+            if not account:
+                raise HTTPException(404, "Bot account မတွေ့ပါ။")
+            already = await c.fetchval(
+                "SELECT EXISTS(SELECT 1 FROM miniapp_avatar_purchases WHERE user_id=$1 AND avatar_key=$2)",
+                user["id"], avatar_key
+            )
+            if already:
+                raise HTTPException(409, "ဒီ Avatar ကို ဝယ်ထားပြီးပါပြီ။")
+            balance = int(account["coins"] or 0)
+            if balance < item["price"]:
+                raise HTTPException(400, f"{item['price']:,} Kachi လိုအပ်ပါတယ်။")
+            await c.execute(
+                "UPDATE users SET coins=COALESCE(coins,0)-$1 WHERE user_id=$2",
+                item["price"], user["id"]
+            )
+            await c.execute(
+                "INSERT INTO miniapp_avatar_purchases(user_id,avatar_key) VALUES($1,$2)",
+                user["id"], avatar_key
+            )
+    return {"ok": True, "message": "Avatar ဝယ်ယူပြီးပါပြီ။", "coins": balance-item["price"]}
+
+
+@app.post("/api/avatar/equip/{avatar_key}")
+async def equip_avatar(avatar_key: str, user=__import__("fastapi").Depends(auth_user)):
+    if avatar_key not in AVATAR_BY_KEY:
+        raise HTTPException(404, "Avatar မတွေ့ပါ။")
+    async with pool.acquire() as c:
+        owned = await c.fetchval(
+            "SELECT EXISTS(SELECT 1 FROM miniapp_avatar_purchases WHERE user_id=$1 AND avatar_key=$2)",
+            user["id"], avatar_key
+        )
+        if not owned:
+            raise HTTPException(403, "ဒီ Avatar ကို အရင်ဝယ်ယူပါ။")
+        await c.execute("""
+            INSERT INTO miniapp_avatar_equipped(user_id,avatar_key) VALUES($1,$2)
+            ON CONFLICT(user_id) DO UPDATE SET avatar_key=EXCLUDED.avatar_key,
+                equipped_at=NOW()
+        """, user["id"], avatar_key)
+    return {"ok": True, "avatar_key": avatar_key}
 
 
 @app.post("/api/popular/{receiver_id}")
