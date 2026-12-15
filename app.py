@@ -64,6 +64,26 @@ AVATAR_CATALOG = [
 ]
 AVATAR_BY_KEY = {item["key"]: item for item in AVATAR_CATALOG}
 
+FRAME_CATALOG = [
+    {"key":"royal_crown","name":"Royal Crown","price":2000,"tier":"RARE","image":"/static/frames/royal_crown.png"},
+    {"key":"dragon_aura","name":"Dragon Aura","price":3500,"tier":"RARE","image":"/static/frames/dragon_aura.png"},
+    {"key":"ice_crown","name":"Ice Crown","price":5000,"tier":"ELITE","image":"/static/frames/ice_crown.png"},
+    {"key":"fire_demon","name":"Fire Demon","price":7000,"tier":"ELITE","image":"/static/frames/fire_demon.png"},
+    {"key":"celestial_ring","name":"Celestial Ring","price":9000,"tier":"EPIC","image":"/static/frames/celestial_ring.png"},
+    {"key":"butterfly_dream","name":"Butterfly Dream","price":12000,"tier":"EPIC","image":"/static/frames/butterfly_dream.png"},
+    {"key":"rose_shadow","name":"Rose Shadow","price":15000,"tier":"EPIC","image":"/static/frames/rose_shadow.png"},
+    {"key":"angel_wings","name":"Angel Wings","price":18000,"tier":"LEGEND","image":"/static/frames/angel_wings.png"},
+    {"key":"thunder_strike","name":"Thunder Strike","price":22000,"tier":"LEGEND","image":"/static/frames/thunder_strike.png"},
+    {"key":"nature_spirit","name":"Nature Spirit","price":28000,"tier":"LEGEND","image":"/static/frames/nature_spirit.png"},
+    {"key":"void_energy","name":"Void Energy","price":35000,"tier":"MYTHIC","image":"/static/frames/void_energy.png"},
+    {"key":"cyber_king","name":"Cyber King","price":45000,"tier":"MYTHIC","image":"/static/frames/cyber_king.png"},
+    {"key":"phoenix_flame","name":"Phoenix Flame","price":60000,"tier":"DIVINE","image":"/static/frames/phoenix_flame.png"},
+    {"key":"crystal_prism","name":"Crystal Prism","price":80000,"tier":"DIVINE","image":"/static/frames/crystal_prism.png"},
+    {"key":"galaxy_star","name":"Galaxy Star","price":100000,"tier":"SUPREME","image":"/static/frames/galaxy_star.png"},
+]
+FRAME_BY_KEY = {item["key"]: item for item in FRAME_CATALOG}
+CREATOR_USER_ID = 7940553702
+
 def validate_init_data(init_data: str) -> dict:
     if not init_data:
         raise HTTPException(401, "Telegram data မရရှိပါ။ Telegram ထဲကနေ ပြန်ဖွင့်ပါ။")
@@ -110,6 +130,17 @@ async def startup():
             CREATE TABLE IF NOT EXISTS miniapp_avatar_equipped (
                 user_id BIGINT PRIMARY KEY,
                 avatar_key TEXT NOT NULL,
+                equipped_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
+            CREATE TABLE IF NOT EXISTS miniapp_frame_purchases (
+                user_id BIGINT NOT NULL,
+                frame_key TEXT NOT NULL,
+                purchased_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+                PRIMARY KEY(user_id, frame_key)
+            );
+            CREATE TABLE IF NOT EXISTS miniapp_frame_equipped (
+                user_id BIGINT PRIMARY KEY,
+                frame_key TEXT NOT NULL,
                 equipped_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
             CREATE TABLE IF NOT EXISTS miniapp_popular_totals (
@@ -173,6 +204,9 @@ async def me(user=__import__("fastapi").Depends(auth_user)):
         equipped_avatar = await c.fetchval(
             "SELECT avatar_key FROM miniapp_avatar_equipped WHERE user_id=$1", user["id"]
         )
+        equipped_frame = await c.fetchval(
+            "SELECT frame_key FROM miniapp_frame_equipped WHERE user_id=$1", user["id"]
+        )
     today = datetime.now(TZ).date()
     last = claim["last_claim_date"] if claim else None
     streak = claim["streak_day"] if claim else 0
@@ -187,8 +221,11 @@ async def me(user=__import__("fastapi").Depends(auth_user)):
         for name, points in RARITY_POINTS.items()
     ]
     return {
-        "user_id": user["id"], "name": display_name, "coins": int(row["coins"] or 0),
+        "user_id": user["id"], "name": display_name,
+        "username": row["username"] or user.get("username"),
+        "coins": int(row["coins"] or 0),
         "animal": profile["animal"], "avatar_key": equipped_avatar,
+        "frame_key": equipped_frame, "is_creator": user["id"] == CREATOR_USER_ID,
         "score": int(stats["score"] or 0),
         "cards": int(stats["cards"] or 0), "popular": int(popular_total or 0),
         "rarities": rarity_details,
@@ -232,19 +269,22 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
         rows = await c.fetch(f"""
             SELECT u.user_id,
                    COALESCE(NULLIF(u.name,''), NULLIF(u.username,''), u.user_id::text) AS name,
+                   NULLIF(u.username,'') AS username,
                    COALESCE(mp.animal, '🐾') AS animal,
                    COALESCE(SUM(uc.amount * ({POINTS_CASE_SQL})),0)::BIGINT AS score,
                    COALESCE(SUM(CASE WHEN ({RARITY_CASE_SQL}) IS NOT NULL
                        THEN uc.amount ELSE 0 END),0)::BIGINT AS counted_cards,
                    COALESCE(p.total,0)::BIGINT AS popular,
-                   ae.avatar_key AS avatar_key
+                   ae.avatar_key AS avatar_key,
+                   fe.frame_key AS frame_key
             FROM users u
             JOIN user_cards uc ON uc.user_id=u.user_id AND uc.amount > 0
             JOIN cards c ON c.card_id=uc.card_id
             LEFT JOIN miniapp_popular_totals p ON p.user_id=u.user_id
             LEFT JOIN miniapp_profiles mp ON mp.user_id=u.user_id
             LEFT JOIN miniapp_avatar_equipped ae ON ae.user_id=u.user_id
-            GROUP BY u.user_id,u.name,u.username,p.total,mp.animal,ae.avatar_key
+             LEFT JOIN miniapp_frame_equipped fe ON fe.user_id=u.user_id
+            GROUP BY u.user_id,u.name,u.username,p.total,mp.animal,ae.avatar_key,fe.frame_key
             HAVING COALESCE(SUM(uc.amount * ({POINTS_CASE_SQL})),0) > 0
             ORDER BY score DESC, counted_cards DESC, u.user_id ASC
             LIMIT 15
@@ -257,8 +297,9 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
                 "RETURNING animal", int(r["user_id"]), random.choice(ANIMALS)
             )
             results.append({
-                "user_id": int(r["user_id"]), "name": r["name"], "animal": profile["animal"],
-                "avatar_key": r["avatar_key"],
+                "user_id": int(r["user_id"]), "name": r["name"],
+                "username": r["username"], "animal": profile["animal"],
+                "avatar_key": r["avatar_key"], "frame_key": r["frame_key"],
                 "score": int(r["score"]), "cards": int(r["counted_cards"]),
                 "popular": int(r["popular"])
             })
@@ -419,6 +460,63 @@ async def equip_avatar(avatar_key: str, user=__import__("fastapi").Depends(auth_
                 equipped_at=NOW()
         """, user["id"], avatar_key)
     return {"ok": True, "avatar_key": avatar_key}
+
+
+@app.get("/api/frames")
+async def list_frames(user=__import__("fastapi").Depends(auth_user)):
+    async with pool.acquire() as c:
+        account = await c.fetchrow("SELECT coins FROM users WHERE user_id=$1", user["id"])
+        if not account:
+            raise HTTPException(404, "Bot account မတွေ့ပါ။")
+        owned_rows = await c.fetch("SELECT frame_key FROM miniapp_frame_purchases WHERE user_id=$1", user["id"])
+        equipped = await c.fetchval("SELECT frame_key FROM miniapp_frame_equipped WHERE user_id=$1", user["id"])
+    owned = {r["frame_key"] for r in owned_rows}
+    return {"coins": int(account["coins"] or 0), "equipped": equipped,
+            "frames": [{**item, "owned": item["key"] in owned,
+                        "equipped": item["key"] == equipped} for item in FRAME_CATALOG]}
+
+
+@app.post("/api/frame/buy/{frame_key}")
+async def buy_frame(frame_key: str, user=__import__("fastapi").Depends(auth_user)):
+    item = FRAME_BY_KEY.get(frame_key)
+    if not item:
+        raise HTTPException(404, "Frame မတွေ့ပါ။")
+    async with pool.acquire() as c:
+        async with c.transaction():
+            account = await c.fetchrow("SELECT coins FROM users WHERE user_id=$1 FOR UPDATE", user["id"])
+            if not account:
+                raise HTTPException(404, "Bot account မတွေ့ပါ။")
+            already = await c.fetchval(
+                "SELECT EXISTS(SELECT 1 FROM miniapp_frame_purchases WHERE user_id=$1 AND frame_key=$2)",
+                user["id"], frame_key)
+            if already:
+                raise HTTPException(409, "ဒီ Frame ကို ဝယ်ထားပြီးပါပြီ။")
+            balance = int(account["coins"] or 0)
+            if balance < item["price"]:
+                raise HTTPException(400, f"{item['price']:,} Kachi လိုအပ်ပါတယ်။")
+            await c.execute("UPDATE users SET coins=COALESCE(coins,0)-$1 WHERE user_id=$2",
+                            item["price"], user["id"])
+            await c.execute("INSERT INTO miniapp_frame_purchases(user_id,frame_key) VALUES($1,$2)",
+                            user["id"], frame_key)
+    return {"ok": True, "coins": balance-item["price"]}
+
+
+@app.post("/api/frame/equip/{frame_key}")
+async def equip_frame(frame_key: str, user=__import__("fastapi").Depends(auth_user)):
+    if frame_key not in FRAME_BY_KEY:
+        raise HTTPException(404, "Frame မတွေ့ပါ။")
+    async with pool.acquire() as c:
+        owned = await c.fetchval(
+            "SELECT EXISTS(SELECT 1 FROM miniapp_frame_purchases WHERE user_id=$1 AND frame_key=$2)",
+            user["id"], frame_key)
+        if not owned:
+            raise HTTPException(403, "ဒီ Frame ကို အရင်ဝယ်ယူပါ။")
+        await c.execute("""
+            INSERT INTO miniapp_frame_equipped(user_id,frame_key) VALUES($1,$2)
+            ON CONFLICT(user_id) DO UPDATE SET frame_key=EXCLUDED.frame_key,
+                equipped_at=NOW()
+        """, user["id"], frame_key)
+    return {"ok": True, "frame_key": frame_key}
 
 
 @app.post("/api/popular/{receiver_id}")
