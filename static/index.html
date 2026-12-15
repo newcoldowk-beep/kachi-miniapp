@@ -55,14 +55,26 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 .page-dot.active{width:18px;border-radius:8px;background:var(--gold)}
 .my-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%}
 
+
+.avatar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:13px}
+.avatar-item{background:#222530;border:1px solid var(--line);border-radius:15px;padding:10px;min-width:0}
+.avatar-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px;display:block}
+.avatar-name{font-weight:800;margin-top:8px;font-size:14px}
+.avatar-tier{font-size:10px;letter-spacing:1px;color:var(--gold);font-weight:900;margin:3px 0 7px}
+.avatar-price{font-size:13px;color:#e8e8ee;margin-bottom:8px}
+.avatar-item button{padding:10px 8px;font-size:12px}
+.avatar-item .secondary{background:#343744;color:#fff;border:1px solid var(--line)}
+#open-top{background:#343744;color:#fff;border:1px solid var(--line)}
+[hidden]{display:none!important}
 </style></head>
 <body><main>
 <h1>💛 Kachi Mini App</h1><div class="sub" id="hello">Loading...</div>
 <section class="panel"><div class="row"><div><div class="sub">My Kachi Balance</div><div class="balance" id="coins">—</div></div><div>🪙</div></div></section>
 <section class="panel"><b>👤 My Profile</b><div class="myprofile"><div class="animal" id="myanimal"><span>🐾</span></div><div><div class="myname" id="myname">—</div><div class="stats" id="mystats">Loading profile...</div></div></div><details class="details"><summary>Rarity Points Details</summary><div id="rarities"></div></details></section>
-<section class="panel" id="main-menu"><button id="open-daily">🎁 Daily Reward</button><div style="height:10px"></div><button id="open-top" class="secondary">🌍 TOP🐌</button></section>
+<section class="panel" id="main-menu"><button id="open-daily">🎁 Daily Reward</button><div style="height:10px"></div><button id="open-top" class="secondary">🌍 TOP🐌</button><div style="height:10px"></div><button id="open-avatar" class="secondary">🧼 Buy Avatar</button></section>
 <section class="panel" id="daily-view" hidden><div class="row"><b>🎁 Daily Reward</b><span class="sub" id="streak">Streak —</span></div><div class="days" id="days"></div><button id="claim">Claim Reward</button><div class="msg" id="claimmsg"></div><div class="pager"><button class="secondary" id="daily-back">← Back</button></div></section>
 <section class="panel" id="top-view" hidden><div class="row"><b>🌍 TOP🐌</b><span class="sub">Rarity Points</span></div><div class="sub" id="page-label" style="margin-top:8px">Top 1–3</div><div id="top" aria-live="polite"><div class="msg">Loading ranking...</div></div><div class="page-dots" id="page-dots"></div><div class="pager"><button class="secondary" id="back" disabled>← Back</button><button id="next">Next →</button></div><div class="msg">Popular🌹 တစ်ခုပေးရန် 50 Kachi ကျသင့်ပြီး လက်ခံသူက 30 Kachi ရရှိပါမယ်။ ကိုယ့်ကိုယ်ကို Popular ပြန်ပေးလို့မရပါ။</div><div class="pager"><button class="secondary" id="top-back">← Back</button></div></section>
+<section class="panel" id="avatar-view" hidden><div class="row"><b>🧼 Buy Avatar</b><span class="sub" id="avatar-balance">—</span></div><div class="sub" style="margin-top:6px">ဝယ်ထားတဲ့ Avatar ကို Equip လုပ်ရင် Top Ranking မှာလည်း အားလုံးမြင်ရပါမယ်။</div><div class="avatar-grid" id="avatar-grid"></div><div class="msg" id="avatar-msg"></div><div class="pager"><button class="secondary" id="avatar-back">← Back</button></div></section>
 </main>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
@@ -77,9 +89,10 @@ $("rarities").innerHTML=(meData.rarities||[]).map(r=>`<div class="rarity-row"><s
 async function loadTop(){const d=await api("/api/top");topUsers=d.top||[];renderTop()}
 function avatarUrl(id){return `/api/avatar/${encodeURIComponent(id)}?v=1`}
 function loadAvatar(id,box){
-  const img=new Image();img.className="my-avatar";img.alt="Telegram profile";
+  const img=new Image();img.className="my-avatar";img.alt="Avatar";
   img.onload=()=>{box.innerHTML="";box.appendChild(img)};
   img.onerror=()=>{box.innerHTML="<span>🐾</span>"};
+  if(meData?.avatar_key){img.src=`/static/avatars/${encodeURIComponent(meData.avatar_key)}.webp`;return;}
   const ownUser=tg?.initDataUnsafe?.user;
   const ownPhoto=ownUser&&Number(ownUser.id)===Number(id)?ownUser.photo_url:null;
   img.src=ownPhoto||avatarUrl(id);
@@ -99,7 +112,8 @@ function renderTop(){
     const rank=start+i+1,self=meData&&Number(meData.user_id)===Number(u.user_id);
     const tier=rank===1?'first':rank===2?'second':rank===3?'third':'lower';
     const medal=rank===1?'👑':rank===2?'🥈':rank===3?'🥉':'#'+rank;
-    const avatar=`<img src="${avatarUrl(u.user_id)}" alt="" loading="lazy" onerror="this.onerror=null;this.parentElement.textContent='🐾'">`;
+    const avatarSrc=u.avatar_key?`/static/avatars/${encodeURIComponent(u.avatar_key)}.webp`:avatarUrl(u.user_id);
+    const avatar=`<img src="${avatarSrc}" alt="" loading="lazy" onerror="this.onerror=null;this.parentElement.textContent='${escapeHtml(u.animal||"🐾")}'">`;
     return `<article class="user-card ${tier}">
       <div class="rank-medal">${medal}</div>
       <div class="user-animal rank-${rank}">${avatar}</div>
@@ -120,10 +134,42 @@ function showView(view){
   $("main-menu").hidden=view!=="menu";
   $("daily-view").hidden=view!=="daily";
   $("top-view").hidden=view!=="top";
+  $("avatar-view").hidden=view!=="avatar";
   if(view==="top")loadTop().catch(e=>{$("top").innerHTML=`<div class="msg">${escapeHtml(e.message)}</div>`});
+  if(view==="avatar")loadAvatarShop();
 }
+async function loadAvatarShop(){
+  $("avatar-msg").textContent="Loading avatars...";
+  try{
+    const data=await api("/api/avatars");
+    $("avatar-balance").textContent=money(data.coins);
+    $("avatar-grid").innerHTML=(data.avatars||[]).map(a=>`
+      <article class="avatar-item">
+        <img src="${a.image}" alt="${escapeHtml(a.name)}">
+        <div class="avatar-name">${escapeHtml(a.name)}</div>
+        <div class="avatar-tier">${escapeHtml(a.tier)}</div>
+        <div class="avatar-price">${money(a.price)}</div>
+        ${a.equipped?'<button disabled>✓ Equipped</button>':
+          a.owned?`<button onclick="equipAvatar('${a.key}',this)">Equip Avatar</button>`:
+          `<button onclick="buyAvatar('${a.key}',this)">Buy · ${Number(a.price).toLocaleString("en-US")}</button>`}
+      </article>`).join("");
+    $("avatar-msg").textContent="ဝယ်ပြီးသား Avatar တွေကို ထပ်ဝယ်စရာမလိုပါ။";
+  }catch(e){$("avatar-msg").textContent=e.message}
+}
+window.buyAvatar=async(key,btn)=>{
+  btn.disabled=true;
+  try{await api("/api/avatar/buy/"+encodeURIComponent(key),{method:"POST"});await load();await loadAvatarShop();$("avatar-msg").textContent="Avatar ဝယ်ယူပြီးပါပြီ။"}
+  catch(e){$("avatar-msg").textContent=e.message;btn.disabled=false}
+};
+window.equipAvatar=async(key,btn)=>{
+  btn.disabled=true;
+  try{await api("/api/avatar/equip/"+encodeURIComponent(key),{method:"POST"});await load();await loadAvatarShop();await loadTop();$("avatar-msg").textContent="Avatar ကို တပ်ဆင်ပြီးပါပြီ။ Top မှာလည်း ပေါ်ပါပြီ။"}
+  catch(e){$("avatar-msg").textContent=e.message;btn.disabled=false}
+};
 $("open-daily").onclick=()=>showView("daily");
 $("open-top").onclick=()=>showView("top");
+$("open-avatar").onclick=()=>showView("avatar");
+$("avatar-back").onclick=()=>showView("menu");
 $("daily-back").onclick=()=>showView("menu");
 $("top-back").onclick=()=>showView("menu");
 $("back").onclick=()=>{if(page>0){page--;renderTop()}};
