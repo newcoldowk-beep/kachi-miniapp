@@ -46,12 +46,33 @@ button:disabled{opacity:.45} .user{padding:12px 0;border-bottom:1px solid var(--
 .profile-stats{font-size:12px;color:var(--muted);line-height:1.6;margin-top:5px}
 .like{width:auto;padding:10px 12px;font-size:12px;white-space:nowrap;flex:0 0 auto}
 .avatar-fallback{display:flex;align-items:center;justify-content:center;font-size:27px}
+.avatar-animal{display:flex;align-items:center;justify-content:center;font-size:34px;line-height:1}
+.profile-animal{display:flex;align-items:center;justify-content:center;font-size:38px;line-height:1}
+.my-profile-card{display:flex;align-items:center;gap:14px;margin-top:15px;padding:14px;border:1px solid #80652e;border-radius:15px;background:linear-gradient(110deg,#3a3221,#20232d)}
+.my-animal{width:76px;height:76px;flex:0 0 76px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:48px;background:#343744;border:2px solid var(--gold)}
+.my-profile-info{min-width:0}.my-profile-name{font-weight:800;font-size:17px;overflow-wrap:anywhere}
+.my-profile-points{color:var(--gold);font-weight:800;margin:5px 0}
+.details-btn{margin-top:14px;background:#2a2d39;color:#f5d47b;border:1px solid #61502c}
+.rarity-details{margin-top:12px;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rarity-row{display:flex;justify-content:space-between;gap:8px;padding:9px 11px;border-bottom:1px solid var(--line);font-size:13px}
+.rarity-row:last-child{border:0}.rarity-row strong{color:var(--gold)}
 @media(max-width:360px){.podium{gap:5px}.podium-card{padding-left:4px;padding-right:4px}.avatar{width:49px;height:49px}.first .avatar{width:62px;height:62px}.like{padding:9px 8px;font-size:11px}}
 
 </style></head>
 <body><main>
 <h1>💛 Kachi Mini App</h1><div class="sub" id="hello">Loading...</div>
 <section class="panel"><div class="row"><div><div class="sub">My Kachi Balance</div><div class="balance" id="coins">—</div></div><div>🪙</div></div></section>
+<section class="panel" id="myprofile">
+<div class="row"><b>👤 My Profile</b><span class="sub">My Collector Card</span></div>
+<div class="my-profile-card">
+  <div class="my-animal" id="myanimal">🐾</div>
+  <div class="my-profile-info"><div class="my-profile-name" id="myname">Loading...</div>
+  <div class="my-profile-points" id="mypoints">— Rarity Points</div>
+  <div class="sub" id="mycards">— Cards · 🌹 — Popular</div></div>
+</div>
+<button class="details-btn" id="raritytoggle">📊 Rarity Points အသေးစိတ် ကြည့်ရန်</button>
+<div id="raritydetails" class="rarity-details" hidden></div>
+</section>
 <section class="panel"><div class="row"><b>🎁 Daily Reward</b><span class="sub" id="streak">Streak —</span></div>
 <div class="days" id="days"></div><button id="claim">Claim Reward</button><div class="msg" id="claimmsg"></div></section>
 <section class="panel"><div class="row"><b>🏆 Top 3 Card Collectors</b><span class="sub">Rarity Points</span></div>
@@ -63,6 +84,7 @@ const tg=window.Telegram?.WebApp; tg?.ready(); tg?.expand();
 const initData=tg?.initData||"";
 const headers={"Content-Type":"application/json","X-Telegram-Init-Data":initData};
 const rewards=[100,150,200,250,300,350,500];
+let myProfile=null;
 const $=id=>document.getElementById(id);
 function money(n){return Number(n||0).toLocaleString("en-US")+" Kachi"}
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...headers,...opts.headers}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.detail||"Request failed");return d}
@@ -72,6 +94,12 @@ async function load(){
   const me=await api("/api/me");
   $("hello").textContent="မင်္ဂလာပါ "+me.name;
   $("coins").textContent=money(me.coins);
+  myProfile=me;
+  $("myanimal").textContent=me.animal||"🐾";
+  $("myname").textContent=me.name;
+  $("mypoints").textContent=Number(me.score||0).toLocaleString()+" Rarity Points";
+  $("mycards").textContent=`🃏 ${me.cards||0} Cards · 🌹 ${me.popular||0} Popular`;
+  drawRarityDetails(me.rarities||[]);
   $("streak").textContent="Streak "+(me.streak_day||0)+"/7";
   drawDays(me.streak_day,me.claimed_today);
   $("claim").disabled=me.claimed_today;
@@ -88,15 +116,15 @@ async function loadTop(){
  const medal={0:"🥈",1:"👑",2:"🥉"};
  const podium=order.map((u,i)=>`<div class="podium-card ${cls[i]}">
    <div class="podium-medal">${medal[i]}</div>
-   <img class="avatar" src="/api/avatar/${u.user_id}" alt="" onerror="this.classList.add('avatar-fallback');this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%23343744%22/%3E%3Ctext x=%2250%22 y=%2262%22 text-anchor=%22middle%22 font-size=%2248%22 fill=%22white%22%3E%3F%3C/text%3E%3C/svg%3E'">
+   <div class="avatar avatar-animal">${u.animal||"🐾"}</div>
    <div class="podium-name">${escapeHtml(u.name)}</div>
    <div class="podium-score">${u.score} pts</div>
    <div class="podium-meta">${u.cards} cards<br>🌹 ${u.popular}</div>
  </div>`).join("");
  const profiles=users.map((u,i)=>`<div class="profile-card ${i===0?'first':''}">
-   <img class="profile-avatar" src="/api/avatar/${u.user_id}" alt="" onerror="this.classList.add('avatar-fallback');this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Crect width=%22100%22 height=%22100%22 rx=%2250%22 fill=%22%23343744%22/%3E%3Ctext x=%2250%22 y=%2262%22 text-anchor=%22middle%22 font-size=%2248%22 fill=%22white%22%3E%3F%3C/text%3E%3C/svg%3E'">
+   <div class="profile-avatar profile-animal">${u.animal||"🐾"}</div>
    <div class="profile-info">
-     <div class="profile-title">${i===0?'👑 ':''}${escapeHtml(u.name)}</div>
+     <div class="profile-title">${u.animal||"🐾"} ${i===0?'👑 ':''}${escapeHtml(u.name)}</div>
      <div class="profile-tag">TOP ${i+1} COLLECTOR</div>
      <div class="profile-stats">⭐ ${u.score} Rarity Points<br>🃏 ${u.cards} Cards · 🌹 ${u.popular} Popular</div>
    </div>
@@ -104,6 +132,10 @@ async function loadTop(){
  </div>`).join("");
  $("top").innerHTML=`<div class="podium">${podium}</div><div class="profile-list">${profiles}</div>`;
 }
+function drawRarityDetails(items){
+ $("raritydetails").innerHTML=items.map(x=>`<div class="rarity-row"><span>${escapeHtml(x.rarity)} <span class="sub">(${x.cards} cards × ${x.points_each})</span></span><strong>${x.points} pts</strong></div>`).join("");
+}
+$("raritytoggle").onclick=()=>{const box=$("raritydetails");box.hidden=!box.hidden;$("raritytoggle").textContent=box.hidden?"📊 Rarity Points အသေးစိတ် ကြည့်ရန်":"📊 အသေးစိတ် ပိတ်ရန်"};
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 window.popular=async(id,btn)=>{btn.disabled=true;try{await api("/api/popular/"+id,{method:"POST"});await load();}catch(e){alert(e.message);btn.disabled=false}};
 $("claim").onclick=async()=>{const b=$("claim");b.disabled=true;try{const d=await api("/api/claim",{method:"POST"});$("claimmsg").textContent=`Day ${d.streak_day} · +${d.reward} Kachi claimed!`;await load()}catch(e){$("claimmsg").textContent=e.message;b.disabled=false}};
