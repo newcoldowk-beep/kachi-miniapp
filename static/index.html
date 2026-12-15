@@ -65,15 +65,36 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 .avatar-item button{padding:10px 8px;font-size:12px}
 .avatar-item .secondary{background:#343744;color:#fff;border:1px solid var(--line)}
 #open-top{background:#343744;color:#fff;border:1px solid var(--line)}
+
+/* Real illustrated avatar frames */
+.frame-wrap{position:relative;isolation:isolate;overflow:visible!important}
+.frame-art{position:absolute;left:50%;top:50%;width:148%;height:148%;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;z-index:5;max-width:none;border-radius:0!important}
+.creator-frame-art{width:178%;height:178%;animation:creatorFloat 2.5s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px #d95cff) drop-shadow(0 0 13px #35eaff)}
+@keyframes creatorFloat{from{transform:translate(-50%,-50%) scale(.98)}to{transform:translate(-50%,-50%) scale(1.04)}}
+.creator-caption{font-size:12px;font-weight:1000;letter-spacing:1px;background:linear-gradient(90deg,#ffcf4d,#ff62dc,#5cecff,#a7ff70,#ffcf4d);background-size:250% auto;color:transparent;background-clip:text;-webkit-background-clip:text;animation:creatorText 2.5s linear infinite}
+@keyframes creatorText{to{background-position:250% center}}
+.creator-button{margin-bottom:12px;background:linear-gradient(100deg,#f8c94d,#b95cff,#39dfff,#f8c94d);background-size:250% auto;color:#111;animation:creatorText 3s linear infinite}
+.avatar-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:13px}
+.avatar-item{background:#222530;border:1px solid var(--line);border-radius:15px;padding:10px;min-width:0}
+.avatar-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:11px;display:block}
+.avatar-name{font-weight:800;margin-top:8px;font-size:14px}
+.avatar-tier{font-size:10px;letter-spacing:1px;color:var(--gold);font-weight:900;margin:3px 0 7px}
+.avatar-price{font-size:13px;color:#e8e8ee;margin-bottom:8px}
+.avatar-item button{padding:10px 8px;font-size:12px}
+.avatar-item .secondary{background:#343744;color:#fff;border:1px solid var(--line)}
+.frame-item{position:relative;overflow:hidden}
+.frame-preview{position:relative;width:100px;height:100px;border-radius:50%;margin:4px auto 10px;background:#303443;border:2px solid #52596b;display:grid;place-items:center;font-size:30px}
+.frame-preview .frame-art{width:145%;height:145%}
 [hidden]{display:none!important}
 </style></head>
 <body><main>
 <h1>💛 Kachi Mini App</h1><div class="sub" id="hello">Loading...</div>
 <section class="panel"><div class="row"><div><div class="sub">My Kachi Balance</div><div class="balance" id="coins">—</div></div><div>🪙</div></div></section>
-<section class="panel"><b>👤 My Profile</b><div class="myprofile"><div class="animal" id="myanimal"><span>🐾</span></div><div><div class="myname" id="myname">—</div><div class="stats" id="mystats">Loading profile...</div></div></div><details class="details"><summary>Rarity Points Details</summary><div id="rarities"></div></details></section>
-<section class="panel" id="main-menu"><button id="open-daily">🎁 Daily Reward</button><div style="height:10px"></div><button id="open-top" class="secondary">🌍 TOP🐌</button><div style="height:10px"></div><button id="open-avatar" class="secondary">🧼 Buy Avatar</button></section>
+<section class="panel"><button id="creator-toggle" class="creator-button" hidden>⚫ Creater ⚫</button><b>👤 My Profile</b><div class="myprofile"><div class="animal" id="myanimal"><span>🐾</span></div><div><div class="myname" id="myname">—</div><div class="username" id="myusername"></div><div class="creator-caption" id="creator-caption" hidden>✦ CREATER KAE LIXX ✦</div><div class="stats" id="mystats">Loading profile...</div></div></div><details class="details"><summary>Rarity Points Details</summary><div id="rarities"></div></details></section>
+<section class="panel" id="main-menu"><button id="open-daily">🎁 Daily Reward</button><div style="height:10px"></div><button id="open-top" class="secondary">🌍 TOP🐌</button><div style="height:10px"></div><button id="open-avatar" class="secondary">🧼 Buy Avatar</button><div style="height:10px"></div><button id="open-frames" class="secondary">✨ Buy Avatar Frames</button></section>
 <section class="panel" id="daily-view" hidden><div class="row"><b>🎁 Daily Reward</b><span class="sub" id="streak">Streak —</span></div><div class="days" id="days"></div><button id="claim">Claim Reward</button><div class="msg" id="claimmsg"></div><div class="pager"><button class="secondary" id="daily-back">← Back</button></div></section>
 <section class="panel" id="top-view" hidden><div class="row"><b>🌍 TOP🐌</b><span class="sub">Rarity Points</span></div><div class="sub" id="page-label" style="margin-top:8px">Top 1–3</div><div id="top" aria-live="polite"><div class="msg">Loading ranking...</div></div><div class="page-dots" id="page-dots"></div><div class="pager"><button class="secondary" id="back" disabled>← Back</button><button id="next">Next →</button></div><div class="msg">Popular🌹 တစ်ခုပေးရန် 50 Kachi ကျသင့်ပြီး လက်ခံသူက 30 Kachi ရရှိပါမယ်။ ကိုယ့်ကိုယ်ကို Popular ပြန်ပေးလို့မရပါ။</div><div class="pager"><button class="secondary" id="top-back">← Back</button></div></section>
+<section class="panel" id="frame-view" hidden><div class="row"><b>✨ Avatar Frame Shop</b><span class="sub" id="frame-balance">—</span></div><div class="sub" style="margin-top:6px">ဘောင်ကို ဝယ်ပြီး Equip လုပ်ပါ။ Profile နဲ့ TOP မှာပါ ပေါ်ပါမယ်။</div><div class="avatar-grid" id="frame-grid"></div><div class="msg" id="frame-msg"></div><div class="pager"><button class="secondary" id="frame-back">← Back</button></div></section>
 <section class="panel" id="avatar-view" hidden><div class="row"><b>🧼 Buy Avatar</b><span class="sub" id="avatar-balance">—</span></div><div class="sub" style="margin-top:6px">ဝယ်ထားတဲ့ Avatar ကို Equip လုပ်ရင် Top Ranking မှာလည်း အားလုံးမြင်ရပါမယ်။</div><div class="avatar-grid" id="avatar-grid"></div><div class="msg" id="avatar-msg"></div><div class="pager"><button class="secondary" id="avatar-back">← Back</button></div></section>
 </main>
 <script>
@@ -84,14 +105,34 @@ function money(n){return Number(n||0).toLocaleString("en-US")+" Kachi"}
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...headers,...opts.headers}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.detail||"Request failed");return d}
 function drawDays(streak,claimed){$("days").innerHTML=rewards.map((v,i)=>`<div class="day ${i+1===streak?'active':''}">Day ${i+1}<strong>${v}</strong>${claimed&&i+1===streak?'✓ Claimed':''}</div>`).join("")}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function load(){try{meData=await api("/api/me");$("hello").textContent="မင်္ဂလာပါ "+meData.name;$("coins").textContent=money(meData.coins);$("myanimal").innerHTML=`<span>🐾</span>`;loadAvatar(meData.user_id,$("myanimal"));$("myname").textContent=meData.name;$("mystats").innerHTML=`⭐ ${meData.score} Rarity Points<br>🃏 ${meData.cards} Cards · 🌹 ${meData.popular} Popular`;
+async function load(){try{meData=await api("/api/me");$("hello").textContent="မင်္ဂလာပါ "+meData.name;$("coins").textContent=money(meData.coins);$("myanimal").className="animal frame-wrap"+(meData.frame_key?" frame-"+meData.frame_key:"");
+$("myanimal").innerHTML=`<span>🐾</span>`;loadAvatar(meData.user_id,$("myanimal"));$("myname").textContent=meData.name;
+$("myusername").textContent=meData.username?"@"+meData.username:"";
+$("creator-toggle").hidden=!meData.is_creator;
+if(!meData.is_creator){creatorMode=false;$("creator-caption").hidden=true;}
+applyCreatorFrame();
+$("mystats").innerHTML=`⭐ ${meData.score} Rarity Points<br>🃏 ${meData.cards} Cards · 🌹 ${meData.popular} Popular`;
 $("rarities").innerHTML=(meData.rarities||[]).map(r=>`<div class="rarity-row"><span>${escapeHtml(r.rarity)} · ${r.cards} cards</span><b>${r.points} pts</b></div>`).join("");$("streak").textContent="Streak "+(meData.streak_day||0)+"/7";drawDays(meData.streak_day,meData.claimed_today);$("claim").disabled=meData.claimed_today;$("claim").textContent=meData.claimed_today?"Today's Reward Claimed":"Claim Reward"}catch(e){$("hello").textContent=e.message;$("claim").disabled=true}}
 async function loadTop(){const d=await api("/api/top");topUsers=d.top||[];renderTop()}
 function avatarUrl(id){return `/api/avatar/${encodeURIComponent(id)}?v=1`}
+let creatorMode=false;
+function setFrameOverlay(box,key,creator=false){
+  box.querySelectorAll('.frame-art').forEach(el=>el.remove());
+  if(!key&&!creator)return;
+  const img=document.createElement('img');img.className='frame-art'+(creator?' creator-frame-art':'');
+  img.alt='';img.src=creator?'/static/frames/creator_exclusive.png':`/static/frames/${encodeURIComponent(key)}.png`;
+  box.appendChild(img);
+}
+function applyCreatorFrame(){
+  if(!meData?.is_creator)return;
+  setFrameOverlay($("myanimal"),meData.frame_key,creatorMode);
+  $("creator-caption").hidden=!creatorMode;
+  $("creator-toggle").textContent=creatorMode?"✦ Creater Mode ON ✦":"⚫ Creater ⚫";
+}
 function loadAvatar(id,box){
   const img=new Image();img.className="my-avatar";img.alt="Avatar";
-  img.onload=()=>{box.innerHTML="";box.appendChild(img)};
-  img.onerror=()=>{box.innerHTML="<span>🐾</span>"};
+  img.onload=()=>{box.innerHTML="";box.appendChild(img);if(box.id==="myanimal")applyCreatorFrame()};
+  img.onerror=()=>{box.innerHTML="<span>🐾</span>";if(box.id==="myanimal")applyCreatorFrame()};
   if(meData?.avatar_key){img.src=`/static/avatars/${encodeURIComponent(meData.avatar_key)}.webp`;return;}
   const ownUser=tg?.initDataUnsafe?.user;
   const ownPhoto=ownUser&&Number(ownUser.id)===Number(id)?ownUser.photo_url:null;
@@ -116,9 +157,9 @@ function renderTop(){
     const avatar=`<img src="${avatarSrc}" alt="" loading="lazy" onerror="this.onerror=null;this.parentElement.textContent='${escapeHtml(u.animal||"🐾")}'">`;
     return `<article class="user-card ${tier}">
       <div class="rank-medal">${medal}</div>
-      <div class="user-animal rank-${rank}">${avatar}</div>
+      <div class="user-animal rank-${rank} frame-wrap">${avatar}${u.frame_key?`<img class="frame-art" src="/static/frames/${encodeURIComponent(u.frame_key)}.png" alt="">`:""}</div>
       <div class="user-info">
-        <div class="user-title">${escapeHtml(u.name)}</div>
+        <div class="user-title">${escapeHtml(u.name)}</div>${u.username?`<div class="username">@${escapeHtml(u.username)}</div>`:""}
         <div class="tag">${rank===1?'CHAMPION':rank===2?'ELITE COLLECTOR':rank===3?'LEGENDARY COLLECTOR':'TOP '+rank+' COLLECTOR'}</div>
         <div class="user-stats">⭐ ${Number(u.score).toLocaleString("en-US")} Rarity Points<br>🃏 ${u.cards} Cards · 🌹 ${u.popular} Popular</div>
       </div>
@@ -135,8 +176,10 @@ function showView(view){
   $("daily-view").hidden=view!=="daily";
   $("top-view").hidden=view!=="top";
   $("avatar-view").hidden=view!=="avatar";
+  $("frame-view").hidden=view!=="frames";
   if(view==="top")loadTop().catch(e=>{$("top").innerHTML=`<div class="msg">${escapeHtml(e.message)}</div>`});
   if(view==="avatar")loadAvatarShop();
+  if(view==="frames")loadFrameShop();
 }
 async function loadAvatarShop(){
   $("avatar-msg").textContent="Loading avatars...";
@@ -156,6 +199,34 @@ async function loadAvatarShop(){
     $("avatar-msg").textContent="ဝယ်ပြီးသား Avatar တွေကို ထပ်ဝယ်စရာမလိုပါ။";
   }catch(e){$("avatar-msg").textContent=e.message}
 }
+async function loadFrameShop(){
+  $("frame-msg").textContent="Loading frames...";
+  try{
+    const data=await api("/api/frames");
+    $("frame-balance").textContent=money(data.coins);
+    $("frame-grid").innerHTML=(data.frames||[]).map(f=>`
+      <article class="avatar-item frame-item">
+        <div class="frame-preview frame-wrap">🐾<img class="frame-art" src="${f.image}" alt=""></div>
+        <div class="avatar-name">${escapeHtml(f.name)}</div>
+        <div class="avatar-tier">${escapeHtml(f.tier)}</div>
+        <div class="avatar-price">${money(f.price)}</div>
+        ${f.equipped?'<button disabled>✓ Equipped</button>':
+          f.owned?`<button onclick="equipFrame('${f.key}',this)">Equip Frame</button>`:
+          `<button onclick="buyFrame('${f.key}',this)">Buy · ${Number(f.price).toLocaleString("en-US")}</button>`}
+      </article>`).join("");
+    $("frame-msg").textContent="ဝယ်ပြီးသားဘောင်တွေကို ထပ်ဝယ်စရာမလိုပါ။";
+  }catch(e){$("frame-msg").textContent=e.message}
+}
+window.buyFrame=async(key,btn)=>{
+  btn.disabled=true;
+  try{await api("/api/frame/buy/"+encodeURIComponent(key),{method:"POST"});await load();await loadFrameShop();$("frame-msg").textContent="ဘောင်ဝယ်ယူပြီးပါပြီ။"}
+  catch(e){$("frame-msg").textContent=e.message;btn.disabled=false}
+};
+window.equipFrame=async(key,btn)=>{
+  btn.disabled=true;
+  try{await api("/api/frame/equip/"+encodeURIComponent(key),{method:"POST"});await load();await loadFrameShop();await loadTop();$("frame-msg").textContent="ဘောင်ကို တပ်ဆင်ပြီးပါပြီ။"}
+  catch(e){$("frame-msg").textContent=e.message;btn.disabled=false}
+};
 window.buyAvatar=async(key,btn)=>{
   btn.disabled=true;
   try{await api("/api/avatar/buy/"+encodeURIComponent(key),{method:"POST"});await load();await loadAvatarShop();$("avatar-msg").textContent="Avatar ဝယ်ယူပြီးပါပြီ။"}
@@ -169,6 +240,9 @@ window.equipAvatar=async(key,btn)=>{
 $("open-daily").onclick=()=>showView("daily");
 $("open-top").onclick=()=>showView("top");
 $("open-avatar").onclick=()=>showView("avatar");
+$("open-frames").onclick=()=>showView("frames");
+$("frame-back").onclick=()=>showView("menu");
+$("creator-toggle").onclick=()=>{creatorMode=!creatorMode;applyCreatorFrame();};
 $("avatar-back").onclick=()=>showView("menu");
 $("daily-back").onclick=()=>showView("menu");
 $("top-back").onclick=()=>showView("menu");
