@@ -13,46 +13,116 @@ main{max-width:560px;margin:auto;padding:18px 15px 35px}h1{font-size:23px;margin
 .day{background:#262936;border:1px solid var(--line);border-radius:11px;padding:10px 5px;text-align:center;font-size:12px}.day strong{display:block;font-size:15px;margin-top:4px}.day.active{border-color:var(--gold);color:var(--gold)}
 button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-weight:800;padding:13px 16px;font-size:15px;width:100%}button:disabled{opacity:.42}
 .msg{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}.myprofile{display:flex;align-items:center;gap:13px;margin-top:13px;padding:12px;background:#242631;border-radius:14px}
-.animal{width:62px;height:62px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:50%;font-size:24px;background:#343744;border:2px solid var(--gold);object-fit:cover}
+.animal{width:62px;height:62px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:50%;font-size:36px;background:#343744;border:2px solid var(--gold)}
 .myname{font-weight:800;font-size:16px;overflow-wrap:anywhere}.stats{font-size:12px;color:var(--muted);line-height:1.7;margin-top:4px}
 .details{margin-top:12px;background:#242631;border-radius:12px;padding:11px}.details summary{font-weight:700;cursor:pointer}.rarity-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:7px 0;border-bottom:1px solid var(--line)}.rarity-row:last-child{border:0}
 .user-card{display:flex;align-items:center;gap:12px;padding:12px;margin-top:10px;border:1px solid var(--line);border-radius:15px;background:#20232d}.user-card.first{border-color:#80652e;background:linear-gradient(110deg,#3a3221,#20232d)}
 .user-animal{width:58px;height:58px;position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:33px;background:#343744;border:2px solid #858899;flex:0 0 auto;z-index:0}.user-animal:before,.user-animal:after{content:"";position:absolute;inset:-8px;border-radius:50%;pointer-events:none;z-index:-1;background:radial-gradient(circle at 8% 24%,var(--spark) 0 2px,transparent 3px),radial-gradient(circle at 88% 18%,var(--spark) 0 2px,transparent 3px),radial-gradient(circle at 96% 68%,var(--spark) 0 2px,transparent 3px),radial-gradient(circle at 18% 92%,var(--spark) 0 2px,transparent 3px),radial-gradient(circle at 50% 0%,var(--spark) 0 1.5px,transparent 2.5px);animation:sparkleOrbit 4s linear infinite;opacity:.9}.user-animal:after{inset:-12px;opacity:.5;transform:scale(.82);animation:sparklePulse 1.8s ease-in-out infinite alternate}.rank-1{--spark:#ffd34f;border-color:#ffd34f;box-shadow:0 0 12px #ffd34f55}.rank-2{--spark:#54aaff;border-color:#54aaff;box-shadow:0 0 12px #54aaff55}.rank-3{--spark:#ff5757;border-color:#ff5757;box-shadow:0 0 12px #ff575755}.rank-4,.rank-5,.rank-6{--spark:#55df83;border-color:#55df83;box-shadow:0 0 10px #55df8350}@keyframes sparkleOrbit{to{transform:rotate(360deg)}}@keyframes sparklePulse{from{opacity:.25;transform:scale(.78)}to{opacity:.8;transform:scale(1.05)}}.user-info{min-width:0;flex:1}.user-title{font-weight:800;overflow-wrap:anywhere}.tag{font-size:10px;color:var(--gold);font-weight:800;letter-spacing:.5px;margin-top:2px}.user-stats{font-size:12px;color:var(--muted);line-height:1.6;margin-top:5px}.like{width:auto;padding:10px 12px;font-size:12px;white-space:nowrap;flex:0 0 auto}
 .pager{display:flex;gap:9px;margin-top:13px}.pager button{flex:1}.pager .secondary{background:#343744;color:#fff;border:1px solid var(--line)}
 @media(max-width:360px){.user-card{gap:8px;padding:9px}.user-animal{width:49px;height:49px;font-size:28px}.like{padding:9px 8px;font-size:11px}}
-/* Premium Top 3 + compact Top 4–15 */
-#top{touch-action:pan-y}.podium{display:grid;gap:10px;margin-top:12px}.podium-card{position:relative;overflow:hidden;text-align:center;padding:16px 10px 14px;border-radius:18px;border:1px solid var(--line);background:linear-gradient(145deg,#292b36,#1b1d26);min-width:0}.podium-card:before{content:"";position:absolute;inset:-45%;background:radial-gradient(circle, var(--glow) 0, transparent 58%);opacity:.2;animation:pulseGlow 3s ease-in-out infinite alternate}.podium-card>*{position:relative}.podium-card.p1{--glow:#ffd45a;border-color:#b99038;background:linear-gradient(145deg,#51401d,#28251f 70%);transform:translateY(-3px)}.podium-card.p2{--glow:#8dcaff;border-color:#688db2;background:linear-gradient(145deg,#263c55,#222631 75%)}.podium-card.p3{--glow:#ff6b75;border-color:#a84c56;background:linear-gradient(145deg,#512b36,#24232b 75%)}.podium-crown{font-size:23px;margin-bottom:5px}.podium-avatar{width:76px;height:76px;border-radius:50%;object-fit:cover;background:#343744;border:3px solid var(--glow);box-shadow:0 0 20px color-mix(in srgb,var(--glow) 55%,transparent);display:block;margin:0 auto 9px}.p1 .podium-avatar{width:88px;height:88px}.podium-name{font-weight:850;font-size:14px;overflow-wrap:anywhere}.podium-title{font-size:10px;font-weight:900;letter-spacing:1px;color:var(--glow);margin:4px 0}.podium-stats{font-size:11px;color:#d0d1d8;line-height:1.7;margin:5px 0 9px}.podium-card .like{width:100%;padding:9px 8px}.podium{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch}.lower-ranks{margin-top:15px}.lower-heading{font-size:13px;font-weight:800;color:#d9dbe4;margin:0 0 5px}.user-card{margin-top:8px;padding:10px 11px}.user-animal{overflow:visible}.user-avatar{width:48px;height:48px;border-radius:50%;object-fit:cover;background:#343744;border:2px solid var(--spark,#55df83);box-shadow:0 0 10px #55df8350;flex:0 0 auto}.rank-4,.rank-5,.rank-6,.rank-7,.rank-8,.rank-9,.rank-10,.rank-11,.rank-12,.rank-13,.rank-14,.rank-15{--spark:#55df83}.rank-number{font-size:12px;font-weight:900;color:#d9dbe4;width:22px;text-align:center;flex:0 0 auto}.rank-1 .rank-number{color:#ffd34f}.pager{position:sticky;bottom:8px;padding-top:8px;background:linear-gradient(transparent,var(--bg) 35%)}@keyframes pulseGlow{from{transform:scale(.85);opacity:.12}to{transform:scale(1.08);opacity:.28}}
-@media(max-width:390px){.podium{gap:6px}.podium-card{padding:12px 6px}.podium-avatar{width:60px;height:60px}.p1 .podium-avatar{width:70px;height:70px}.podium-name{font-size:12px}.podium-stats{font-size:10px}.podium-card .like{font-size:10px;padding:8px 4px}.user-card{gap:7px}.user-avatar{width:42px;height:42px}.like{padding:8px 7px;font-size:10px}}
+
+/* Ranking pagination: show only three places at a time; no inner vertical list */
+#top{display:grid;gap:10px;touch-action:pan-y}
+.user-card{position:relative;display:flex;align-items:center;gap:12px;padding:12px;margin:0;border:1px solid var(--line);border-radius:16px;background:linear-gradient(115deg,#242733,#1b1d26);overflow:hidden;min-height:82px}
+.user-card:before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;background:radial-gradient(circle at 8% 20%,var(--accent,#87909e) 0 1px,transparent 2px),radial-gradient(circle at 88% 75%,var(--accent,#87909e) 0 1.5px,transparent 2.5px)}
+.user-card.first{--accent:#ffd45d;border-color:#a98232;background:linear-gradient(115deg,#59451d,#28251f 58%,#1b1d26);box-shadow:0 0 20px #d9a72b22}
+.user-card.second{--accent:#a9d9ff;border-color:#7f9fb8;background:linear-gradient(115deg,#293d50,#202631 62%,#1b1d26)}
+.user-card.third{--accent:#ff777d;border-color:#a94b58;background:linear-gradient(115deg,#4a2830,#28232a 62%,#1b1d26)}
+.user-card.lower{--accent:#5ee18d}
+.user-animal{width:58px;height:58px;position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:30px;background:#343744;border:2px solid #858899;flex:0 0 auto;z-index:1;overflow:visible}
+.user-animal img,.my-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.user-animal.rank-1{border-color:#ffd45d;box-shadow:0 0 0 4px #ffd45d22,0 0 22px #ffd45d88}
+.user-animal.rank-2{border-color:#a9d9ff;box-shadow:0 0 0 4px #a9d9ff22,0 0 18px #a9d9ff77}
+.user-animal.rank-3{border-color:#ff777d;box-shadow:0 0 0 4px #ff777d22,0 0 18px #ff777d77}
+.user-animal.rank-4,.user-animal.rank-5,.user-animal.rank-6{border-color:#55df83;box-shadow:0 0 14px #55df8366}
+.user-animal:before{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px dashed var(--accent,#87909e);opacity:.8;animation:sparkleOrbit 12s linear infinite;pointer-events:none}
+.user-card.first .user-animal{width:68px;height:68px;font-size:34px}
+.user-card.first .user-title{color:#ffdc78;font-size:17px}
+.user-card.second .user-title{color:#c4e5ff}
+.user-card.third .user-title{color:#ff9da2}
+.rank-medal{font-size:19px;min-width:26px;text-align:center;font-weight:900}
+.user-info{min-width:0;flex:1;position:relative;z-index:1}
+.user-title{font-weight:800;overflow-wrap:anywhere}
+.tag{font-size:10px;color:var(--gold);font-weight:800;letter-spacing:.6px;margin-top:2px}
+.user-stats{font-size:12px;color:var(--muted);line-height:1.6;margin-top:5px}
+.like{width:auto;padding:9px 10px;font-size:11px;white-space:nowrap;flex:0 0 auto;position:relative;z-index:2}
+.pager{display:flex;gap:10px;margin-top:13px}
+.pager button{flex:1;min-height:44px}
+.pager .secondary{background:#343744;color:#fff;border:1px solid var(--line)}
+.pager button:disabled{opacity:.35}
+.page-dots{display:flex;justify-content:center;gap:6px;margin-top:10px}
+.page-dot{width:6px;height:6px;border-radius:50%;background:#555968}
+.page-dot.active{width:18px;border-radius:8px;background:var(--gold)}
+.my-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%}
 
 </style></head>
 <body><main>
 <h1>💛 Kachi Mini App</h1><div class="sub" id="hello">Loading...</div>
 <section class="panel"><div class="row"><div><div class="sub">My Kachi Balance</div><div class="balance" id="coins">—</div></div><div>🪙</div></div></section>
-<section class="panel"><b>👤 My Profile</b><div class="myprofile"><img class="animal" id="myanimal" alt="Telegram profile photo" src="" /><div><div class="myname" id="myname">—</div><div class="stats" id="mystats">Loading profile...</div></div></div><details class="details"><summary>Rarity Points Details</summary><div id="rarities"></div></details></section>
+<section class="panel"><b>👤 My Profile</b><div class="myprofile"><div class="animal" id="myanimal"><span>🐾</span></div><div><div class="myname" id="myname">—</div><div class="stats" id="mystats">Loading profile...</div></div></div><details class="details"><summary>Rarity Points Details</summary><div id="rarities"></div></details></section>
 <section class="panel"><div class="row"><b>🎁 Daily Reward</b><span class="sub" id="streak">Streak —</span></div><div class="days" id="days"></div><button id="claim">Claim Reward</button><div class="msg" id="claimmsg"></div></section>
-<section class="panel"><div class="row"><b>🏆 Top Collectors</b><span class="sub">Rarity Points</span></div><div class="sub" id="page-label" style="margin-top:8px">Top 1–15</div><div id="top"><div class="msg">Loading ranking...</div></div><div class="msg">Popular🌹 တစ်ခုပေးရန် 50 Kachi ကျသင့်ပြီး လက်ခံသူက 30 Kachi ရရှိပါမယ်။ ကိုယ့်ကိုယ်ကို Popular ပြန်ပေးလို့မရပါ။</div></section>
+<section class="panel"><div class="row"><b>🏆 Top Collectors</b><span class="sub">Rarity Points</span></div><div class="sub" id="page-label" style="margin-top:8px">Top 1–3</div><div id="top" aria-live="polite"><div class="msg">Loading ranking...</div></div><div class="page-dots" id="page-dots"></div><div class="pager"><button class="secondary" id="back" disabled>← Back</button><button id="next">Next →</button></div><div class="msg">Popular🌹 တစ်ခုပေးရန် 50 Kachi ကျသင့်ပြီး လက်ခံသူက 30 Kachi ရရှိပါမယ်။ ကိုယ့်ကိုယ်ကို Popular ပြန်ပေးလို့မရပါ။</div></section>
 </main>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const initData=tg?.initData||"";const headers={"Content-Type":"application/json","X-Telegram-Init-Data":initData};
-const rewards=[100,150,200,250,300,350,500];const $=id=>document.getElementById(id);let meData=null,topUsers=[],page=0;const PAGE_SIZE=15;const avatarUrls=new Map();
+const rewards=[100,150,200,250,300,350,500];const $=id=>document.getElementById(id);let meData=null,topUsers=[],page=0;
 function money(n){return Number(n||0).toLocaleString("en-US")+" Kachi"}
 async function api(path,opts={}){const r=await fetch(path,{...opts,headers:{...headers,...opts.headers}});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.detail||"Request failed");return d}
-async function setAvatar(id,img){if(!id||!img)return;try{const r=await fetch(`/api/avatar/${id}`,{headers});if(!r.ok)throw Error("no photo");const blob=await r.blob();const old=avatarUrls.get(img);if(old)URL.revokeObjectURL(old);const url=URL.createObjectURL(blob);avatarUrls.set(img,url);img.src=url;img.style.visibility="visible";}catch{img.style.display="none";const fallback=document.createElement("span");fallback.className="avatar-fallback";fallback.textContent="👤";fallback.style.cssText="width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:24px";img.parentElement?.appendChild(fallback)}}
 function drawDays(streak,claimed){$("days").innerHTML=rewards.map((v,i)=>`<div class="day ${i+1===streak?'active':''}">Day ${i+1}<strong>${v}</strong>${claimed&&i+1===streak?'✓ Claimed':''}</div>`).join("")}
 function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-async function load(){try{meData=await api("/api/me");$("hello").textContent="မင်္ဂလာပါ "+meData.name;$("coins").textContent=money(meData.coins);$("myanimal").style.visibility="hidden";setAvatar(meData.user_id,$("myanimal"));$("myname").textContent=meData.name;$("mystats").innerHTML=`⭐ ${meData.score} Rarity Points<br>🃏 ${meData.cards} Cards · 🌹 ${meData.popular} Popular`;
+async function load(){try{meData=await api("/api/me");$("hello").textContent="မင်္ဂလာပါ "+meData.name;$("coins").textContent=money(meData.coins);$("myanimal").innerHTML=`<span>🐾</span>`;loadAvatar(meData.user_id,$("myanimal"));$("myname").textContent=meData.name;$("mystats").innerHTML=`⭐ ${meData.score} Rarity Points<br>🃏 ${meData.cards} Cards · 🌹 ${meData.popular} Popular`;
 $("rarities").innerHTML=(meData.rarities||[]).map(r=>`<div class="rarity-row"><span>${escapeHtml(r.rarity)} · ${r.cards} cards</span><b>${r.points} pts</b></div>`).join("");$("streak").textContent="Streak "+(meData.streak_day||0)+"/7";drawDays(meData.streak_day,meData.claimed_today);$("claim").disabled=meData.claimed_today;$("claim").textContent=meData.claimed_today?"Today's Reward Claimed":"Claim Reward";await loadTop()}catch(e){$("hello").textContent=e.message;$("claim").disabled=true}}
 async function loadTop(){const d=await api("/api/top");topUsers=d.top||[];renderTop()}
-function renderTop(){if(!topUsers.length){$("top").innerHTML='<div class="msg">Ranking မရှိသေးပါ။</div>';return}
-const start=page*PAGE_SIZE,users=topUsers.slice(start,start+PAGE_SIZE);const endRank=Math.min(start+PAGE_SIZE,topUsers.length);$("page-label").textContent=`Top ${start+1}–${endRank}`;
-const top3=users.slice(0,3);const lower=users.slice(3);const podium=top3.map((u,i)=>{const rank=start+i+1;const self=meData&&Number(meData.user_id)===Number(u.user_id);const medal=rank===1?'👑':rank===2?'🥈':'🥉';const title=rank===1?'CHAMPION':rank===2?'ELITE COLLECTOR':'LEGENDARY';return `<div class="podium-card p${rank}"><div class="podium-crown">${medal}</div><img class="podium-avatar" data-avatar="${u.user_id}" alt="Profile photo"/><div class="podium-name">${escapeHtml(u.name)}</div><div class="podium-title">${title}</div><div class="podium-stats">⭐ ${u.score} Points<br>🃏 ${u.cards} Cards · 🌹 ${u.popular}</div><button class="like" ${self?'disabled':''} onclick="popular(${u.user_id},this)">${self?'Your Profile':'Popular 🌹'}</button></div>`}).join("");
-const rows=lower.map((u,i)=>{const rank=start+i+4;const self=meData&&Number(meData.user_id)===Number(u.user_id);return `<div class="user-card"><div class="rank-number">#${rank}</div><img class="user-avatar" data-avatar="${u.user_id}" alt="Profile photo"/><div class="user-info"><div class="user-title">${escapeHtml(u.name)}</div><div class="tag">TOP ${rank} COLLECTOR</div><div class="user-stats">⭐ ${u.score} Points · 🃏 ${u.cards} Cards · 🌹 ${u.popular} Popular</div></div><button class="like" ${self?'disabled':''} onclick="popular(${u.user_id},this)">${self?'You':'Popular🌹'}</button></div>`}).join("");
-$("top").innerHTML=(podium?`<div class="podium">${podium}</div>`:'')+(rows?`<div class="lower-ranks"><div class="lower-heading">TOP ${start+4}–${endRank}</div>${rows}</div>`:'');$("top").querySelectorAll('[data-avatar]').forEach(img=>setAvatar(img.dataset.avatar,img));
+function avatarUrl(id){return `/api/avatar/${encodeURIComponent(id)}?v=1`}
+function loadAvatar(id,box){
+  const img=new Image();img.className="my-avatar";img.alt="Telegram profile";
+  img.onload=()=>{box.innerHTML="";box.appendChild(img)};
+  img.onerror=()=>{};img.src=avatarUrl(id);
+}
+function renderTop(){
+  const pageSize=3,totalPages=Math.max(1,Math.ceil(topUsers.length/pageSize));
+  if(page>=totalPages)page=totalPages-1;
+  if(!topUsers.length){
+    $("top").innerHTML='<div class="msg">Ranking မရှိသေးပါ။</div>';
+    $("page-label").textContent="Top 1–15";
+    $("back").disabled=true;$("next").disabled=true;$("page-dots").innerHTML="";
+    return;
+  }
+  const start=page*pageSize,users=topUsers.slice(start,start+pageSize);
+  $("page-label").textContent=`Top ${start+1}–${Math.min(start+pageSize,topUsers.length)} · Page ${page+1}/${totalPages}`;
+  $("top").innerHTML=users.map((u,i)=>{
+    const rank=start+i+1,self=meData&&Number(meData.user_id)===Number(u.user_id);
+    const tier=rank===1?'first':rank===2?'second':rank===3?'third':'lower';
+    const medal=rank===1?'👑':rank===2?'🥈':rank===3?'🥉':'#'+rank;
+    const avatar=`<img src="${avatarUrl(u.user_id)}" alt="" loading="lazy" onerror="this.onerror=null;this.parentElement.textContent='🐾'">`;
+    return `<article class="user-card ${tier}">
+      <div class="rank-medal">${medal}</div>
+      <div class="user-animal rank-${rank}">${avatar}</div>
+      <div class="user-info">
+        <div class="user-title">${escapeHtml(u.name)}</div>
+        <div class="tag">${rank===1?'CHAMPION':rank===2?'ELITE COLLECTOR':rank===3?'LEGENDARY COLLECTOR':'TOP '+rank+' COLLECTOR'}</div>
+        <div class="user-stats">⭐ ${Number(u.score).toLocaleString("en-US")} Rarity Points<br>🃏 ${u.cards} Cards · 🌹 ${u.popular} Popular</div>
+      </div>
+      <button class="like" ${self?'disabled':''} onclick="popular(${u.user_id},this)">${self?'Your Profile':'Popular🌹'}</button>
+    </article>`;
+  }).join("");
+  $("back").disabled=page===0;
+  $("next").disabled=page>=totalPages-1;
+  $("page-dots").innerHTML=Array.from({length:totalPages},(_,i)=>`<span class="page-dot ${i===page?'active':''}"></span>`).join("");
 }
 window.popular=async(id,btn)=>{btn.disabled=true;try{await api("/api/popular/"+id,{method:"POST"});await load()}catch(e){alert(e.message);btn.disabled=false}};
-
-
+$("back").onclick=()=>{if(page>0){page--;renderTop()}};
+$("next").onclick=()=>{if((page+1)*3<topUsers.length){page++;renderTop()}};
+// Horizontal swipe changes pages; vertical scrolling is left to the main app.
+let touchX=0,touchY=0;
+$("top").addEventListener("touchstart",e=>{const t=e.changedTouches[0];touchX=t.clientX;touchY=t.clientY},{passive:true});
+$("top").addEventListener("touchend",e=>{const t=e.changedTouches[0],dx=t.clientX-touchX,dy=t.clientY-touchY;
+ if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.25){
+   if(dx<0&&!$("next").disabled)$("next").click();
+   else if(dx>0&&!$("back").disabled)$("back").click();
+ }
+},{passive:true});
 $("claim").onclick=async()=>{const b=$("claim");b.disabled=true;try{const d=await api("/api/claim",{method:"POST"});$("claimmsg").textContent=`Day ${d.streak_day} · +${d.reward} Kachi claimed!`;await load()}catch(e){$("claimmsg").textContent=e.message;b.disabled=false}};
 load();setInterval(()=>{if(document.visibilityState==="visible")load().catch(()=>{})},15000);
 </script></body></html>
