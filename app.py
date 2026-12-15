@@ -273,17 +273,31 @@ async def get_avatar(target_user_id: int, user=__import__("fastapi").Depends(aut
     api_base = f"https://api.telegram.org/bot{BOT_TOKEN}"
     try:
         async with httpx.AsyncClient(timeout=12) as client:
+            photo_file_id = None
             photos_resp = await client.get(
                 f"{api_base}/getUserProfilePhotos",
                 params={"user_id": target_user_id, "limit": 1}
             )
             photos_data = photos_resp.json()
-            if not photos_data.get("ok") or not photos_data.get("result", {}).get("total_count"):
-                raise HTTPException(404, "Profile photo မရှိပါ။")
-            sizes = photos_data["result"]["photos"][0]
-            photo = max(sizes, key=lambda item: item.get("width", 0) * item.get("height", 0))
+            if photos_data.get("ok") and photos_data.get("result", {}).get("total_count"):
+                sizes = photos_data["result"]["photos"][0]
+                photo = max(sizes, key=lambda item: item.get("width", 0) * item.get("height", 0))
+                photo_file_id = photo.get("file_id")
+
+            # Fallback: ask Telegram for the private chat's current profile photo.
+            if not photo_file_id:
+                chat_resp = await client.get(
+                    f"{api_base}/getChat", params={"chat_id": target_user_id}
+                )
+                chat_data = chat_resp.json()
+                if chat_data.get("ok"):
+                    chat_photo = chat_data.get("result", {}).get("photo") or {}
+                    photo_file_id = chat_photo.get("big_file_id") or chat_photo.get("small_file_id")
+
+            if not photo_file_id:
+                raise HTTPException(404, "Profile photo မရရှိပါ။")
             file_resp = await client.get(
-                f"{api_base}/getFile", params={"file_id": photo["file_id"]}
+                f"{api_base}/getFile", params={"file_id": photo_file_id}
             )
             file_data = file_resp.json()
             if not file_data.get("ok"):
