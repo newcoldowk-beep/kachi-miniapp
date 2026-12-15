@@ -535,10 +535,10 @@ async def unequip_frame(user=__import__("fastapi").Depends(auth_user)):
 
 
 BLIND_BOXES = {
-    500: {"min": "rare", "max": "mystical", "weights": {"rare": 78, "mystical": 22}},
-    1000: {"min": "rare", "max": "crossverse", "weights": {"rare": 62, "mystical": 20, "legendary": 9, "divine": 4, "monster": 3, "crossverse": 2}},
-    2000: {"min": "mystical", "max": "cataphract", "weights": {"mystical": 58, "legendary": 20, "divine": 10, "monster": 6, "crossverse": 4, "cataphract": 2}},
-    3000: {"min": "divine", "max": "supreme", "weights": {"divine": 72, "monster": 14, "crossverse": 8, "cataphract": 5, "supreme": 1}},
+    500: {"min": "uncommon", "max": "mystical", "weights": {"uncommon": 80, "rare": 17, "legendary": 2.5, "mystical": 0.5}},
+    1000: {"min": "rare", "max": "crossverse", "weights": {"rare": 85, "mystical": 10, "legendary": 3, "divine": 1, "monster": 0.5, "crossverse": 0.5}},
+    2000: {"min": "mystical", "max": "cataphract", "weights": {"mystical": 82, "legendary": 12, "divine": 4, "monster": 1, "crossverse": 0.8, "cataphract": 0.2}},
+    3000: {"min": "divine", "max": "supreme", "weights": {"divine": 92, "monster": 5, "crossverse": 2, "cataphract": 0.8, "supreme": 0.2}},
 }
 
 @app.get("/api/boxes")
