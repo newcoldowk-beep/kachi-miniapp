@@ -4,9 +4,10 @@ from zoneinfo import ZoneInfo
 from urllib.parse import parse_qsl
 
 import asyncpg
+import httpx
 import random
 from fastapi import FastAPI, Header, HTTPException
-from fastapi.responses import FileResponse
+from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
 
 BOT_TOKEN = os.environ["BOT_TOKEN"]
@@ -21,34 +22,10 @@ RARITY_POINTS = {
     "monster": 6,
     "divine": 5,
     "legendary": 4,
-    "mystical": 4,
     "rare": 3,
     "uncommon": 2,
     "common": 1,
 }
-
-# Main Bot stores internal rarity keys, not the public display names.
-# KNFT is excluded. Shinsei is the Main Bot internal key for public Mystical.
-RARITY_DB_TO_PUBLIC = {
-    "beyond": "supreme", "supreme": "supreme",
-    "kryora": "cataphract", "cataphract": "cataphract",
-    "raiden": "crossverse", "crossverse": "crossverse",
-    "monster": "monster",
-    "yugen": "divine", "divine": "divine",
-    "kiwami": "legendary", "legendary": "legendary",
-    "shinsei": "mystical", "mystical": "mystical",
-    "kami": "rare", "rare": "rare",
-    "hoshi": "uncommon", "uncommon": "uncommon",
-    "ten": "common", "common": "common",
-}
-RARITY_CASE_SQL = "CASE lower(trim(c.rarity)) " + " ".join(
-    f"WHEN '{db}' THEN '{public}'" for db, public in RARITY_DB_TO_PUBLIC.items()
-) + " ELSE NULL END"
-POINTS_CASE_SQL = "CASE lower(trim(c.rarity)) " + " ".join(
-    f"WHEN '{db}' THEN {points}"
-    for db, public in RARITY_DB_TO_PUBLIC.items()
-    for points in [RARITY_POINTS[public]]
-) + " ELSE 0 END"
 app = FastAPI(title="Kachi Mini App")
 pool = None
 _avatar_cache = {}
@@ -131,20 +108,30 @@ async def me(user=__import__("fastapi").Depends(auth_user)):
             "ON CONFLICT(user_id) DO UPDATE SET animal=miniapp_profiles.animal "
             "RETURNING animal", user["id"], random.choice(ANIMALS)
         )
-        stats = await c.fetchrow(f"""
+        stats = await c.fetchrow("""
             SELECT
-                COALESCE(SUM(uc.amount * ({POINTS_CASE_SQL})),0)::BIGINT AS score,
-                COALESCE(SUM(CASE WHEN ({RARITY_CASE_SQL}) IS NOT NULL
+                COALESCE(SUM(uc.amount * CASE
+                    WHEN lower(trim(c.rarity))='supreme' THEN 9
+                    WHEN lower(trim(c.rarity))='cataphract' THEN 8
+                    WHEN lower(trim(c.rarity))='crossverse' THEN 7
+                    WHEN lower(trim(c.rarity))='monster' THEN 6
+                    WHEN lower(trim(c.rarity))='divine' THEN 5
+                    WHEN lower(trim(c.rarity))='legendary' THEN 4
+                    WHEN lower(trim(c.rarity))='rare' THEN 3
+                    WHEN lower(trim(c.rarity))='uncommon' THEN 2
+                    WHEN lower(trim(c.rarity))='common' THEN 1
+                    ELSE 0 END),0)::BIGINT AS score,
+                COALESCE(SUM(CASE WHEN lower(trim(c.rarity)) IN
+                    ('supreme','cataphract','crossverse','monster','divine','legendary','rare','uncommon','common')
                     THEN uc.amount ELSE 0 END),0)::BIGINT AS cards
             FROM user_cards uc JOIN cards c ON c.card_id=uc.card_id
-            WHERE uc.user_id=$1 AND uc.amount > 0
+            WHERE uc.user_id=$1
         """, user["id"])
-        rarity_rows = await c.fetch(f"""
-            SELECT ({RARITY_CASE_SQL}) AS rarity, COALESCE(SUM(uc.amount),0)::BIGINT AS amount
+        rarity_rows = await c.fetch("""
+            SELECT lower(trim(c.rarity)) AS rarity, COALESCE(SUM(uc.amount),0)::BIGINT AS amount
             FROM user_cards uc JOIN cards c ON c.card_id=uc.card_id
-            WHERE uc.user_id=$1 AND uc.amount > 0
-              AND ({RARITY_CASE_SQL}) IS NOT NULL
-            GROUP BY ({RARITY_CASE_SQL})
+            WHERE uc.user_id=$1
+            GROUP BY lower(trim(c.rarity))
         """, user["id"])
         popular_total = await c.fetchval(
             "SELECT total FROM miniapp_popular_totals WHERE user_id=$1", user["id"]
@@ -204,23 +191,43 @@ async def claim(user=__import__("fastapi").Depends(auth_user)):
 @app.get("/api/top")
 async def top(user=__import__("fastapi").Depends(auth_user)):
     async with pool.acquire() as c:
-        rows = await c.fetch(f"""
-            SELECT u.user_id,
-                   COALESCE(NULLIF(u.name,''), NULLIF(u.username,''), u.user_id::text) AS name,
+        rows = await c.fetch("""
+            SELECT u.user_id, COALESCE(NULLIF(u.name,''), NULLIF(u.username,''), u.user_id::text) AS name,
                    COALESCE(mp.animal, '🐾') AS animal,
-                   COALESCE(SUM(uc.amount * ({POINTS_CASE_SQL})),0)::BIGINT AS score,
-                   COALESCE(SUM(CASE WHEN ({RARITY_CASE_SQL}) IS NOT NULL
+                   COALESCE(SUM(uc.amount * CASE
+                       WHEN lower(trim(c.rarity))='supreme' THEN 9
+                       WHEN lower(trim(c.rarity))='cataphract' THEN 8
+                       WHEN lower(trim(c.rarity))='crossverse' THEN 7
+                       WHEN lower(trim(c.rarity))='monster' THEN 6
+                       WHEN lower(trim(c.rarity))='divine' THEN 5
+                       WHEN lower(trim(c.rarity))='legendary' THEN 4
+                       WHEN lower(trim(c.rarity))='rare' THEN 3
+                       WHEN lower(trim(c.rarity))='uncommon' THEN 2
+                       WHEN lower(trim(c.rarity))='common' THEN 1
+                       ELSE 0 END),0)::BIGINT AS score,
+                   COALESCE(SUM(CASE WHEN lower(trim(c.rarity)) IN
+                       ('supreme','cataphract','crossverse','monster','divine','legendary','rare','uncommon','common')
                        THEN uc.amount ELSE 0 END),0)::BIGINT AS counted_cards,
                    COALESCE(p.total,0)::BIGINT AS popular
             FROM users u
-            JOIN user_cards uc ON uc.user_id=u.user_id AND uc.amount > 0
+            JOIN user_cards uc ON uc.user_id=u.user_id
             JOIN cards c ON c.card_id=uc.card_id
             LEFT JOIN miniapp_popular_totals p ON p.user_id=u.user_id
             LEFT JOIN miniapp_profiles mp ON mp.user_id=u.user_id
             GROUP BY u.user_id,u.name,u.username,p.total,mp.animal
-            HAVING COALESCE(SUM(uc.amount * ({POINTS_CASE_SQL})),0) > 0
+            HAVING COALESCE(SUM(uc.amount * CASE
+                       WHEN lower(trim(c.rarity))='supreme' THEN 9
+                       WHEN lower(trim(c.rarity))='cataphract' THEN 8
+                       WHEN lower(trim(c.rarity))='crossverse' THEN 7
+                       WHEN lower(trim(c.rarity))='monster' THEN 6
+                       WHEN lower(trim(c.rarity))='divine' THEN 5
+                       WHEN lower(trim(c.rarity))='legendary' THEN 4
+                       WHEN lower(trim(c.rarity))='rare' THEN 3
+                       WHEN lower(trim(c.rarity))='uncommon' THEN 2
+                       WHEN lower(trim(c.rarity))='common' THEN 1
+                       ELSE 0 END),0) > 0
             ORDER BY score DESC, counted_cards DESC, u.user_id ASC
-            LIMIT 6
+            LIMIT 15
         """)
         results = []
         for r in rows:
@@ -234,7 +241,95 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
                 "score": int(r["score"]), "cards": int(r["counted_cards"]),
                 "popular": int(r["popular"])
             })
-    return {"top": results}
+        return {"top": results}
+
+
+@app.get("/api/avatar/{target_user_id}")
+async def avatar(target_user_id: int, user=__import__("fastapi").Depends(auth_user)):
+    """Return the current Telegram profile photo for the current user or a Top 15 user without exposing BOT_TOKEN."""
+    cached = _avatar_cache.get(target_user_id)
+    now = datetime.now().timestamp()
+    if cached and cached["expires"] > now:
+        return Response(content=cached["content"], media_type=cached["media_type"],
+                        headers={"Cache-Control": "public, max-age=300"})
+
+    # Allow the current user or users currently present in the Top 15 ranking.
+    async with pool.acquire() as c:
+        allowed = await c.fetchval("""
+            SELECT EXISTS (
+                SELECT 1
+                FROM (
+                    SELECT u.user_id,
+                           COALESCE(SUM(CASE WHEN lower(trim(cards.rarity)) IN
+                               ('supreme','cataphract','crossverse','monster','divine','legendary','rare','uncommon','common')
+                               THEN uc.amount ELSE 0 END),0) AS counted_cards,
+                           COALESCE(SUM(uc.amount * CASE
+                               WHEN lower(trim(cards.rarity))='supreme' THEN 9
+                               WHEN lower(trim(cards.rarity))='cataphract' THEN 8
+                               WHEN lower(trim(cards.rarity))='crossverse' THEN 7
+                               WHEN lower(trim(cards.rarity))='monster' THEN 6
+                               WHEN lower(trim(cards.rarity))='divine' THEN 5
+                               WHEN lower(trim(cards.rarity))='legendary' THEN 4
+                               WHEN lower(trim(cards.rarity))='rare' THEN 3
+                               WHEN lower(trim(cards.rarity))='uncommon' THEN 2
+                               WHEN lower(trim(cards.rarity))='common' THEN 1
+                               ELSE 0 END),0) AS score
+                    FROM users u
+                    JOIN user_cards uc ON uc.user_id=u.user_id
+                    JOIN cards ON cards.card_id=uc.card_id
+                    GROUP BY u.user_id
+                    HAVING COALESCE(SUM(uc.amount * CASE
+                               WHEN lower(trim(cards.rarity))='supreme' THEN 9
+                               WHEN lower(trim(cards.rarity))='cataphract' THEN 8
+                               WHEN lower(trim(cards.rarity))='crossverse' THEN 7
+                               WHEN lower(trim(cards.rarity))='monster' THEN 6
+                               WHEN lower(trim(cards.rarity))='divine' THEN 5
+                               WHEN lower(trim(cards.rarity))='legendary' THEN 4
+                               WHEN lower(trim(cards.rarity))='rare' THEN 3
+                               WHEN lower(trim(cards.rarity))='uncommon' THEN 2
+                               WHEN lower(trim(cards.rarity))='common' THEN 1
+                               ELSE 0 END),0) > 0
+                    ORDER BY score DESC, u.user_id ASC
+                    LIMIT 15
+                ) top_users
+                WHERE top_users.user_id=$1
+            )
+        """, target_user_id)
+    if target_user_id != user["id"] and not allowed:
+        raise HTTPException(404, "ဒီ User က Top 15 ထဲမှာ မရှိတော့ပါ။")
+
+    api_base = f"https://api.telegram.org/bot{BOT_TOKEN}"
+    file_base = f"https://api.telegram.org/file/bot{BOT_TOKEN}"
+    async with httpx.AsyncClient(timeout=15) as client:
+        photos_response = await client.get(
+            f"{api_base}/getUserProfilePhotos",
+            params={"user_id": target_user_id, "limit": 1}
+        )
+        if photos_response.status_code != 200:
+            raise HTTPException(502, "Telegram Profile Photo မရယူနိုင်ပါ။")
+        photos_data = photos_response.json()
+        if not photos_data.get("ok") or not photos_data.get("result", {}).get("photos"):
+            raise HTTPException(404, "ဒီ User မှာ Profile Photo မရှိပါ။")
+        # Last item is generally the largest available size.
+        photo = photos_data["result"]["photos"][0][-1]
+        file_response = await client.get(
+            f"{api_base}/getFile", params={"file_id": photo["file_id"]}
+        )
+        file_data = file_response.json()
+        if not file_data.get("ok"):
+            raise HTTPException(502, "Telegram Profile Photo File မရယူနိုင်ပါ။")
+        file_path = file_data["result"]["file_path"]
+        image_response = await client.get(f"{file_base}/{file_path}")
+        if image_response.status_code != 200:
+            raise HTTPException(502, "Profile Photo ကို Download မလုပ်နိုင်ပါ။")
+        content_type = image_response.headers.get("content-type", "image/jpeg")
+        content = image_response.content
+
+    _avatar_cache[target_user_id] = {
+        "content": content, "media_type": content_type, "expires": now + 300
+    }
+    return Response(content=content, media_type=content_type,
+                    headers={"Cache-Control": "public, max-age=300"})
 
 
 @app.post("/api/popular/{receiver_id}")
