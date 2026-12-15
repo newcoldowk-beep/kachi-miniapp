@@ -5,6 +5,7 @@ from urllib.parse import parse_qsl
 
 import asyncpg
 import httpx
+import random
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.responses import FileResponse, Response
 from fastapi.staticfiles import StaticFiles
@@ -28,6 +29,7 @@ RARITY_POINTS = {
 app = FastAPI(title="Kachi Mini App")
 pool = None
 _avatar_cache = {}
+ANIMALS = ['🦊', '🐼', '🐻', '🐨', '🐯', '🦁', '🐸', '🐵', '🐰', '🐱', '🐶', '🐺', '🦄', '🐧', '🦉', '🦋', '🐢', '🐬', '🦖', '🐙']
 
 def validate_init_data(init_data: str) -> dict:
     if not init_data:
@@ -61,6 +63,10 @@ async def startup():
                 user_id BIGINT PRIMARY KEY,
                 last_claim_date DATE NOT NULL,
                 streak_day SMALLINT NOT NULL CHECK (streak_day BETWEEN 1 AND 7)
+            );
+            CREATE TABLE IF NOT EXISTS miniapp_profiles (
+                user_id BIGINT PRIMARY KEY,
+                animal TEXT NOT NULL
             );
             CREATE TABLE IF NOT EXISTS miniapp_popular_totals (
                 user_id BIGINT PRIMARY KEY,
@@ -97,6 +103,39 @@ async def me(user=__import__("fastapi").Depends(auth_user)):
         claim = await c.fetchrow(
             "SELECT last_claim_date, streak_day FROM miniapp_daily_claims WHERE user_id=$1", user["id"]
         )
+        profile = await c.fetchrow(
+            "INSERT INTO miniapp_profiles(user_id, animal) VALUES($1,$2) "
+            "ON CONFLICT(user_id) DO UPDATE SET animal=miniapp_profiles.animal "
+            "RETURNING animal", user["id"], random.choice(ANIMALS)
+        )
+        stats = await c.fetchrow("""
+            SELECT
+                COALESCE(SUM(uc.amount * CASE
+                    WHEN lower(trim(c.rarity))='supreme' THEN 9
+                    WHEN lower(trim(c.rarity))='cataphract' THEN 8
+                    WHEN lower(trim(c.rarity))='crossverse' THEN 7
+                    WHEN lower(trim(c.rarity))='monster' THEN 6
+                    WHEN lower(trim(c.rarity))='divine' THEN 5
+                    WHEN lower(trim(c.rarity))='legendary' THEN 4
+                    WHEN lower(trim(c.rarity))='rare' THEN 3
+                    WHEN lower(trim(c.rarity))='uncommon' THEN 2
+                    WHEN lower(trim(c.rarity))='common' THEN 1
+                    ELSE 0 END),0)::BIGINT AS score,
+                COALESCE(SUM(CASE WHEN lower(trim(c.rarity)) IN
+                    ('supreme','cataphract','crossverse','monster','divine','legendary','rare','uncommon','common')
+                    THEN uc.amount ELSE 0 END),0)::BIGINT AS cards
+            FROM user_cards uc JOIN cards c ON c.card_id=uc.card_id
+            WHERE uc.user_id=$1
+        """, user["id"])
+        rarity_rows = await c.fetch("""
+            SELECT lower(trim(c.rarity)) AS rarity, COALESCE(SUM(uc.amount),0)::BIGINT AS amount
+            FROM user_cards uc JOIN cards c ON c.card_id=uc.card_id
+            WHERE uc.user_id=$1
+            GROUP BY lower(trim(c.rarity))
+        """, user["id"])
+        popular_total = await c.fetchval(
+            "SELECT total FROM miniapp_popular_totals WHERE user_id=$1", user["id"]
+        )
     today = datetime.now(TZ).date()
     last = claim["last_claim_date"] if claim else None
     streak = claim["streak_day"] if claim else 0
@@ -104,8 +143,17 @@ async def me(user=__import__("fastapi").Depends(auth_user)):
     if not claimed_today and last != today - timedelta(days=1):
         streak = 0
     display_name = row["name"] or row["username"] or user["first_name"] or str(user["id"])
+    amounts = {r["rarity"]: int(r["amount"]) for r in rarity_rows}
+    rarity_details = [
+        {"rarity": name.title(), "points_each": points, "cards": amounts.get(name, 0),
+         "points": amounts.get(name, 0) * points}
+        for name, points in RARITY_POINTS.items()
+    ]
     return {
         "user_id": user["id"], "name": display_name, "coins": int(row["coins"] or 0),
+        "animal": profile["animal"], "score": int(stats["score"] or 0),
+        "cards": int(stats["cards"] or 0), "popular": int(popular_total or 0),
+        "rarities": rarity_details,
         "today": today.isoformat(), "claimed_today": claimed_today,
         "streak_day": int(streak), "rewards": REWARD_BY_DAY
     }
@@ -145,6 +193,7 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
     async with pool.acquire() as c:
         rows = await c.fetch("""
             SELECT u.user_id, COALESCE(NULLIF(u.name,''), NULLIF(u.username,''), u.user_id::text) AS name,
+                   COALESCE(mp.animal, '🐾') AS animal,
                    COALESCE(SUM(uc.amount * CASE
                        WHEN lower(trim(c.rarity))='supreme' THEN 9
                        WHEN lower(trim(c.rarity))='cataphract' THEN 8
@@ -164,7 +213,8 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
             JOIN user_cards uc ON uc.user_id=u.user_id
             JOIN cards c ON c.card_id=uc.card_id
             LEFT JOIN miniapp_popular_totals p ON p.user_id=u.user_id
-            GROUP BY u.user_id,u.name,u.username,p.total
+            LEFT JOIN miniapp_profiles mp ON mp.user_id=u.user_id
+            GROUP BY u.user_id,u.name,u.username,p.total,mp.animal
             HAVING COALESCE(SUM(uc.amount * CASE
                        WHEN lower(trim(c.rarity))='supreme' THEN 9
                        WHEN lower(trim(c.rarity))='cataphract' THEN 8
@@ -179,11 +229,19 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
             ORDER BY score DESC, counted_cards DESC, u.user_id ASC
             LIMIT 3
         """)
-        return {"top": [
-            {"user_id": int(r["user_id"]), "name": r["name"], "score": int(r["score"]),
-             "cards": int(r["counted_cards"]), "popular": int(r["popular"])}
-            for r in rows
-        ]}
+        results = []
+        for r in rows:
+            profile = await c.fetchrow(
+                "INSERT INTO miniapp_profiles(user_id, animal) VALUES($1,$2) "
+                "ON CONFLICT(user_id) DO UPDATE SET animal=miniapp_profiles.animal "
+                "RETURNING animal", int(r["user_id"]), random.choice(ANIMALS)
+            )
+            results.append({
+                "user_id": int(r["user_id"]), "name": r["name"], "animal": profile["animal"],
+                "score": int(r["score"]), "cards": int(r["counted_cards"]),
+                "popular": int(r["popular"])
+            })
+        return {"top": results}
 
 
 @app.get("/api/avatar/{target_user_id}")
