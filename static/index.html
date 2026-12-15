@@ -5,10 +5,10 @@
 <title>Kachi Mini App</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-:root{color-scheme:dark;--bg:#101116;--panel:#1b1d26;--muted:#a5a7b2;--gold:#f5c85b;--line:#30323e}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f6f6f8;font:15px system-ui,sans-serif}
+:root{color-scheme:dark;--bg:#090b16;--panel:#171a2b;--muted:#aab0c5;--gold:#f5cf68;--line:#343956}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 12% 0%,#33204e 0%,transparent 42%),radial-gradient(ellipse at 100% 35%,#123b50 0%,transparent 38%),linear-gradient(145deg,#090b16,#111528 55%,#0a1720);background-attachment:fixed;color:#f6f6f8;font:15px system-ui,sans-serif}
 main{max-width:560px;margin:auto;padding:18px 15px 35px}h1{font-size:23px;margin:8px 0 4px}.sub{color:var(--muted);font-size:13px}
-.panel{background:var(--panel);border:1px solid var(--line);border-radius:17px;padding:16px;margin-top:14px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.panel{background:linear-gradient(145deg,#1c2033ee,#141827f2);backdrop-filter:blur(12px);border:1px solid #424763;border-radius:17px;padding:16px;margin-top:14px;box-shadow:0 10px 28px #0005}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .balance{font-size:25px;font-weight:800;color:var(--gold)}.days{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:14px 0}
 .day{background:#262936;border:1px solid var(--line);border-radius:11px;padding:10px 5px;text-align:center;font-size:12px}.day strong{display:block;font-size:15px;margin-top:4px}.day.active{border-color:var(--gold);color:var(--gold)}
 button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-weight:800;padding:13px 16px;font-size:15px;width:100%}button:disabled{opacity:.42}
@@ -84,7 +84,7 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 .avatar-item .secondary{background:#343744;color:#fff;border:1px solid var(--line)}
 .frame-item{position:relative;overflow:hidden}
 .frame-preview{position:relative;width:100px;height:100px;border-radius:50%;margin:4px auto 10px;background:#303443;border:2px solid #52596b;display:grid;place-items:center;font-size:30px}
-.frame-preview .frame-art{width:145%;height:145%}
+.frame-preview .frame-art{width:145%;height:145%}.frame-fallback{border:3px solid #e7c45c!important;box-shadow:0 0 0 4px #e7c45c33,0 0 22px #c45cff99,0 0 34px #43dfff66!important}.frame-preview.frame-fallback{background:radial-gradient(circle,#40365b,#202536)}
 .username{font-size:12px;color:#aab0c3;margin-top:2px}
 .creator-top-tag{display:inline-block;margin-top:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:900;color:#111;background:linear-gradient(90deg,#ffd45d,#ff62dc,#5cecff,#9dff79,#ffd45d);background-size:250% auto;animation:creatorText 3s linear infinite}
 .box-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
@@ -102,7 +102,7 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 <body><main>
 <h1>💛 Kachi Mini App</h1><div class="sub" id="hello">Loading...</div>
 <section class="panel"><div class="row"><div><div class="sub">My Kachi Balance</div><div class="balance" id="coins">—</div></div><div>🪙</div></div></section>
-<section class="panel"><button id="creator-toggle" class="creator-button" hidden>⚫ Creater ⚫</button><b>👤 My Profile</b><div class="myprofile"><div class="animal" id="myanimal"><span>🐾</span></div><div><div class="myname" id="myname">—</div><div class="username" id="myusername"></div><div class="creator-caption" id="creator-caption" hidden>✦ CREATER KAE LIXX ✦</div><div class="stats" id="mystats">Loading profile...</div></div></div><details class="details"><summary>Rarity Points Details</summary><div id="rarities"></div></details></section>
+<section class="panel"><b>👤 My Profile</b><div class="myprofile"><div class="animal" id="myanimal"><span>🐾</span></div><div><div class="myname" id="myname">—</div><div class="username" id="myusername"></div><div class="creator-caption" id="creator-caption" hidden>✦ CREATER KAE LIXX ✦</div><div class="stats" id="mystats">Loading profile...</div></div></div><details class="details"><summary>Rarity Points Details</summary><div id="rarities"></div></details></section>
 <section class="panel" id="main-menu"><button id="open-daily">🎁 Daily Reward</button><div style="height:10px"></div><button id="open-top" class="secondary">🌍 TOP🐌</button><div style="height:10px"></div><button id="open-avatar" class="secondary">🧼 Buy Avatar</button><div style="height:10px"></div><button id="open-frames" class="secondary">✨ Buy Avatar Frames</button><div style="height:10px"></div><button id="open-boxes" class="secondary">🎐 Blind Box</button></section>
 <section class="panel" id="daily-view" hidden><div class="row"><b>🎁 Daily Reward</b><span class="sub" id="streak">Streak —</span></div><div class="days" id="days"></div><button id="claim">Claim Reward</button><div class="msg" id="claimmsg"></div><div class="pager"><button class="secondary" id="daily-back">← Back</button></div></section>
 <section class="panel" id="top-view" hidden><div class="row"><b>🌍 TOP🐌</b><span class="sub">Rarity Points</span></div><div class="sub" id="page-label" style="margin-top:8px">Top 1–3</div><div id="top" aria-live="polite"><div class="msg">Loading ranking...</div></div><div class="page-dots" id="page-dots"></div><div class="pager"><button class="secondary" id="back" disabled>← Back</button><button id="next">Next →</button></div><div class="msg">Popular🌹 တစ်ခုပေးရန် 50 Kachi ကျသင့်ပြီး လက်ခံသူက 30 Kachi ရရှိပါမယ်။ ကိုယ့်ကိုယ်ကို Popular ပြန်ပေးလို့မရပါ။</div><div class="pager"><button class="secondary" id="top-back">← Back</button></div></section>
@@ -121,7 +121,7 @@ function ensureAudio(){if(!audioCtx){const AC=window.AudioContext||window.webkit
 function tone(freq=620,duration=.07,volume=.035,type="sine"){const ctx=ensureAudio();if(!ctx)return;const o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=freq;g.gain.setValueAtTime(volume,ctx.currentTime);g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+duration);o.connect(g);g.connect(ctx.destination);o.start();o.stop(ctx.currentTime+duration)}
 function clickSound(){tone(520,.055,.025,"triangle")}
 const melody=[261.63,329.63,392,329.63,293.66,349.23,440,349.23,261.63,329.63,392,523.25,440,392,329.63,293.66];
-function musicStep(){if(!musicOn||!audioCtx)return;const f=melody[noteIndex++%melody.length];tone(f,.72,.012,"sine");tone(f*2,.42,.004,"sine")}
+function musicStep(){if(!musicOn||!audioCtx)return;const f=melody[noteIndex++%melody.length];tone(f,.72,.032,"sine");tone(f*2,.42,.010,"sine")}
 function startMusic(){ensureAudio();if(!musicOn||musicTimer)return;musicStep();musicTimer=setInterval(musicStep,620)}
 function toggleMusic(){musicOn=!musicOn;$('sound-toggle').textContent=musicOn?'🔊':'🔇';if(musicOn)startMusic();else{clearInterval(musicTimer);musicTimer=null}}
 document.addEventListener('pointerdown',e=>{if(e.target.closest('button,.box-choice')){clickSound();startMusic()}},{passive:true});
@@ -131,27 +131,24 @@ function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':
 async function load(){try{meData=await api("/api/me");$("hello").textContent="မင်္ဂလာပါ "+meData.name;$("coins").textContent=money(meData.coins);$("myanimal").className="animal frame-wrap"+(meData.frame_key?" frame-"+meData.frame_key:"");
 $("myanimal").innerHTML=`<span>🐾</span>`;loadAvatar(meData.user_id,$("myanimal"));$("myname").textContent=meData.name;
 $("myusername").textContent=meData.username?"@"+meData.username:"";
-$("creator-toggle").hidden=!meData.is_creator;
-if(!meData.is_creator){creatorMode=false;$("creator-caption").hidden=true;}
 applyCreatorFrame();
 $("mystats").innerHTML=`⭐ ${meData.score} Rarity Points<br>🃏 ${meData.cards} Cards · 🌹 ${meData.popular} Popular`;
 $("rarities").innerHTML=(meData.rarities||[]).map(r=>`<div class="rarity-row"><span>${escapeHtml(r.rarity)} · ${r.cards} cards</span><b>${r.points} pts</b></div>`).join("");$("streak").textContent="Streak "+(meData.streak_day||0)+"/7";drawDays(meData.streak_day,meData.claimed_today);$("claim").disabled=meData.claimed_today;$("claim").textContent=meData.claimed_today?"Today's Reward Claimed":"Claim Reward"}catch(e){$("hello").textContent=e.message;$("claim").disabled=true}}
 async function loadTop(){const d=await api("/api/top");topUsers=d.top||[];renderTop()}
 function avatarUrl(id){return `/api/avatar/${encodeURIComponent(id)}?v=1`}
-let creatorMode=false;
+
 function setFrameOverlay(box,key,creator=false){
   box.querySelectorAll('.frame-art').forEach(el=>el.remove());
   if(!key&&!creator)return;
   const img=document.createElement('img');img.className='frame-art'+(creator?' creator-frame-art':'');
-  img.alt='';img.src=creator?'/static/frames/creator_exclusive.png':`/static/frames/${encodeURIComponent(key)}.png`;
+  img.alt='';img.onerror=()=>{img.remove();box.classList.add("frame-fallback")};img.src=creator?'/static/frames/creator_exclusive.png':`/static/frames/${encodeURIComponent(key)}.png`;
   box.appendChild(img);
 }
 function applyCreatorFrame(){
   if(!meData)return;
-  const creatorActive=!!meData.is_creator&&creatorMode;
+  const creatorActive=!!meData.is_creator;
   setFrameOverlay($("myanimal"),meData.frame_key,creatorActive);
   $("creator-caption").hidden=!creatorActive;
-  if(meData.is_creator)$("creator-toggle").textContent=creatorMode?"✦ Creater Mode ON ✦":"⚫ Creater ⚫";
 }
 function loadAvatar(id,box){
   const img=new Image();img.className="my-avatar";img.alt="Avatar";
@@ -163,35 +160,33 @@ function loadAvatar(id,box){
   img.src=ownPhoto||avatarUrl(id);
 }
 function renderTop(){
-  const pageSize=3,totalPages=Math.max(1,Math.ceil(topUsers.length/pageSize));
+  const creator=topUsers.find(u=>u.is_creator);
+  const ranked=topUsers.filter(u=>!u.is_creator);
+  const pageSize=3,totalPages=Math.max(1,Math.ceil(ranked.length/pageSize));
   if(page>=totalPages)page=totalPages-1;
-  if(!topUsers.length){
-    $("top").innerHTML='<div class="msg">Ranking မရှိသေးပါ။</div>';
-    $("page-label").textContent="Top 1–15";
-    $("back").disabled=true;$("next").disabled=true;$("page-dots").innerHTML="";
-    return;
-  }
-  const start=page*pageSize,users=topUsers.slice(start,start+pageSize);
-  $("page-label").textContent=`Top ${start+1}–${Math.min(start+pageSize,topUsers.length)} · Page ${page+1}/${totalPages}`;
-  $("top").innerHTML=users.map((u,i)=>{
+  const creatorHtml=creator?`<article class="user-card" style="--accent:#e46cff;border-color:#c35cff;background:linear-gradient(110deg,#39234d,#202333 65%,#171a26);box-shadow:0 0 22px #c45cff33">
+    <div class="rank-medal">👑</div><div class="user-animal frame-wrap" style="--accent:#d85cff;border-color:#e46cff;box-shadow:0 0 18px #d85cff88">
+    <img src="${creator.avatar_key?`/static/avatars/${encodeURIComponent(creator.avatar_key)}.webp`:avatarUrl(creator.user_id)}" alt="" onerror="this.onerror=null;this.parentElement.textContent='🐾'">
+    <img class="frame-art creator-frame-art" src="/static/frames/creator_exclusive.png" alt="" onerror="this.remove();this.parentElement.classList.add('frame-fallback')"></div>
+    <div class="user-info"><div class="user-title">${escapeHtml(creator.name)}</div>${creator.username?`<div class="username">@${escapeHtml(creator.username)}</div>`:""}<div class="creator-top-tag">✦ CREATER KAE LIXX ✦</div><div class="user-stats">⭐ ${Number(creator.score).toLocaleString("en-US")} Rarity Points<br>🃏 ${creator.cards} Cards · 🌹 ${creator.popular} Popular</div></div>
+    <button class="like" disabled>CREATER</button></article>`:"";
+  const start=page*pageSize,users=ranked.slice(start,start+pageSize);
+  $("page-label").textContent=`Top ${start+1}–${Math.min(start+pageSize,ranked.length)} · Page ${page+1}/${totalPages}`;
+  const rankedHtml=users.map((u,i)=>{
     const rank=start+i+1,self=meData&&Number(meData.user_id)===Number(u.user_id);
     const tier=rank===1?'first':rank===2?'second':rank===3?'third':'lower';
     const medal=rank===1?'👑':rank===2?'🥈':rank===3?'🥉':'#'+rank;
     const avatarSrc=u.avatar_key?`/static/avatars/${encodeURIComponent(u.avatar_key)}.webp`:avatarUrl(u.user_id);
     const avatar=`<img src="${avatarSrc}" alt="" loading="lazy" onerror="this.onerror=null;this.parentElement.textContent='${escapeHtml(u.animal||"🐾")}'">`;
-    return `<article class="user-card ${tier}">
-      <div class="rank-medal">${medal}</div>
-      <div class="user-animal rank-${rank} frame-wrap">${avatar}${u.is_creator?'<img class="frame-art creator-frame-art" src="/static/frames/creator_exclusive.png" alt="">':u.frame_key?`<img class="frame-art" src="/static/frames/${encodeURIComponent(u.frame_key)}.png" alt="">`:""}</div>
-      <div class="user-info">
-        <div class="user-title">${escapeHtml(u.name)}</div>${u.username?`<div class="username">@${escapeHtml(u.username)}</div>`:""}
-        ${u.is_creator?'<div class="creator-top-tag">✦ CREATER KAE LIXX ✦</div>':`<div class="tag">${rank===1?'CHAMPION':rank===2?'ELITE COLLECTOR':rank===3?'LEGENDARY COLLECTOR':'TOP '+rank+' COLLECTOR'}</div>`}
-        <div class="user-stats">⭐ ${Number(u.score).toLocaleString("en-US")} Rarity Points<br>🃏 ${u.cards} Cards · 🌹 ${u.popular} Popular</div>
-      </div>
-      <button class="like" ${self?'disabled':''} onclick="popular(${u.user_id},this)">${self?'Your Profile':'Popular🌹'}</button>
-    </article>`;
+    return `<article class="user-card ${tier}"><div class="rank-medal">${medal}</div>
+      <div class="user-animal rank-${rank} frame-wrap">${avatar}${u.frame_key?`<img class="frame-art" src="/static/frames/${encodeURIComponent(u.frame_key)}.png" alt="" onerror="this.remove();this.parentElement.classList.add('frame-fallback')">`:""}</div>
+      <div class="user-info"><div class="user-title">${escapeHtml(u.name)}</div>${u.username?`<div class="username">@${escapeHtml(u.username)}</div>`:""}
+      <div class="tag">${rank===1?'CHAMPION':rank===2?'ELITE COLLECTOR':rank===3?'LEGENDARY COLLECTOR':'TOP '+rank+' COLLECTOR'}</div>
+      <div class="user-stats">⭐ ${Number(u.score).toLocaleString("en-US")} Rarity Points<br>🃏 ${u.cards} Cards · 🌹 ${u.popular} Popular</div></div>
+      <button class="like" ${self?'disabled':''} onclick="popular(${u.user_id},this)">${self?'Your Profile':'Popular🌹'}</button></article>`;
   }).join("");
-  $("back").disabled=page===0;
-  $("next").disabled=page>=totalPages-1;
+  $("top").innerHTML=creatorHtml+rankedHtml||'<div class="msg">Ranking မရှိသေးပါ။</div>';
+  $("back").disabled=page===0;$("next").disabled=page>=totalPages-1;
   $("page-dots").innerHTML=Array.from({length:totalPages},(_,i)=>`<span class="page-dot ${i===page?'active':''}"></span>`).join("");
 }
 window.popular=async(id,btn)=>{btn.disabled=true;try{await api("/api/popular/"+id,{method:"POST"});await load();await loadTop()}catch(e){alert(e.message);btn.disabled=false}};
@@ -232,7 +227,7 @@ async function loadFrameShop(){
     $("frame-balance").textContent=money(data.coins);
     $("frame-grid").innerHTML=(data.frames||[]).map(f=>`
       <article class="avatar-item frame-item">
-        <div class="frame-preview frame-wrap">🐾<img class="frame-art" src="${f.image}" alt=""></div>
+        <div class="frame-preview frame-wrap">🐾<img class="frame-art" src="${f.image}" alt="" onerror="this.remove();this.parentElement.classList.add('frame-fallback')"></div>
         <div class="avatar-name">${escapeHtml(f.name)}</div>
         <div class="avatar-tier">${escapeHtml(f.tier)}</div>
         <div class="avatar-price">${money(f.price)}</div>
@@ -256,10 +251,10 @@ window.equipFrame=async(key,btn)=>{
 window.unequipFrame=async(btn)=>{btn.disabled=true;try{await api("/api/frame/unequip",{method:"POST"});await load();await loadFrameShop();await loadTop();$("frame-msg").textContent="Frame ကို ဖြုတ်ပြီးပါပြီ။"}catch(e){$("frame-msg").textContent=e.message;btn.disabled=false}};
 window.unequipAvatar=async(btn)=>{btn.disabled=true;try{await api("/api/avatar/unequip",{method:"POST"});await load();await loadAvatarShop();await loadTop();$("avatar-msg").textContent="Avatar ကို ဖြုတ်ပြီး Telegram Profile Photo ပြန်ထားပါပြီ။"}catch(e){$("avatar-msg").textContent=e.message;btn.disabled=false}};
 const boxData=[
- {price:500,min:"Rare",max:"Mystical",odds:"Rare 78% · Mystical 22%"},
- {price:1000,min:"Rare",max:"Crossverse",odds:"Rare 62% · Mystical 20% · Legendary 9% · Divine 4% · Monster 3% · Crossverse 2%"},
+ {price:500,min:"Uncommon",max:"Mystical",odds:"Uncommon 80% · Rare 17% · Legendary 2.5% · Mystical 0.5%"},
+ {price:1000,min:"Rare",max:"Crossverse",odds:"Rare 85% · Mystical 10% · Legendary 3% · Divine 1% · Monster 0.5% · Crossverse 0.5%"},
  {price:2000,min:"Mystical",max:"Cataphract",odds:"Mystical 58% · Legendary 20% · Divine 10% · Monster 6% · Crossverse 4% · Cataphract 2%"},
- {price:3000,min:"Divine",max:"Supreme",odds:"Divine 72% · Monster 14% · Crossverse 8% · Cataphract 5% · Supreme 1%"}
+ {price:3000,min:"Divine",max:"Supreme",odds:"Divine 92% · Monster 5% · Crossverse 2% · Cataphract 0.8% · Supreme 0.2%"}
 ];
 function loadBoxes(){if(!meData)return;$("box-balance").textContent=money(meData.coins);$("box-grid").innerHTML=boxData.map(b=>`<div class="box-choice" onclick="selectBox(${b.price})"><div class="box-emoji">🎐</div><b>${b.price.toLocaleString("en-US")} Kachi Box</b><div class="sub">${b.min} – ${b.max}</div></div>`).join("");$("box-rules").innerHTML=boxData.map(b=>`<div class="rarity-row" style="display:block"><b>${b.price.toLocaleString("en-US")} Kachi Box · ${b.min} – ${b.max}</b><div class="sub" style="margin-top:5px">${b.odds}</div></div>`).join("");$("box-stage-wrap").hidden=true;$("box-result").hidden=true;$("box-msg").textContent="Box တစ်ခုရွေးပါ။"}
 let selectedBox=0;
@@ -283,7 +278,7 @@ $("open-boxes").onclick=()=>showView("boxes");
 $("box-back").onclick=()=>showView("menu");
 $("sound-toggle").onclick=toggleMusic;
 $("frame-back").onclick=()=>showView("menu");
-$("creator-toggle").onclick=()=>{creatorMode=!creatorMode;applyCreatorFrame();};
+
 $("avatar-back").onclick=()=>showView("menu");
 $("daily-back").onclick=()=>showView("menu");
 $("top-back").onclick=()=>showView("menu");
