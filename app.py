@@ -278,17 +278,17 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
                    ae.avatar_key AS avatar_key,
                    fe.frame_key AS frame_key
             FROM users u
-            JOIN user_cards uc ON uc.user_id=u.user_id AND uc.amount > 0
-            JOIN cards c ON c.card_id=uc.card_id
+            LEFT JOIN user_cards uc ON uc.user_id=u.user_id AND uc.amount > 0
+            LEFT JOIN cards c ON c.card_id=uc.card_id
             LEFT JOIN miniapp_popular_totals p ON p.user_id=u.user_id
             LEFT JOIN miniapp_profiles mp ON mp.user_id=u.user_id
             LEFT JOIN miniapp_avatar_equipped ae ON ae.user_id=u.user_id
-             LEFT JOIN miniapp_frame_equipped fe ON fe.user_id=u.user_id
+            LEFT JOIN miniapp_frame_equipped fe ON fe.user_id=u.user_id
             GROUP BY u.user_id,u.name,u.username,p.total,mp.animal,ae.avatar_key,fe.frame_key
-            HAVING COALESCE(SUM(uc.amount * ({POINTS_CASE_SQL})),0) > 0
-            ORDER BY score DESC, counted_cards DESC, u.user_id ASC
+            HAVING u.user_id=$1 OR COALESCE(SUM(uc.amount * ({POINTS_CASE_SQL})),0) > 0
+            ORDER BY (u.user_id=$1) DESC, score DESC, counted_cards DESC, u.user_id ASC
             LIMIT 15
-        """)
+        """, CREATOR_USER_ID)
         results = []
         for r in rows:
             profile = await c.fetchrow(
@@ -300,6 +300,7 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
                 "user_id": int(r["user_id"]), "name": r["name"],
                 "username": r["username"], "animal": profile["animal"],
                 "avatar_key": r["avatar_key"], "frame_key": r["frame_key"],
+                "is_creator": int(r["user_id"]) == CREATOR_USER_ID,
                 "score": int(r["score"]), "cards": int(r["counted_cards"]),
                 "popular": int(r["popular"])
             })
@@ -316,7 +317,7 @@ async def get_avatar(target_user_id: int, user=__import__("fastapi").Depends(aut
         return Response(content=cached[1], media_type=cached[2], headers={"Cache-Control": "private, max-age=300"})
 
     async with pool.acquire() as c:
-        allowed = target_user_id == user["id"]
+        allowed = target_user_id == user["id"] or target_user_id == CREATOR_USER_ID
         if not allowed:
             allowed = bool(await c.fetchval(f"""
                 SELECT EXISTS(
@@ -462,6 +463,13 @@ async def equip_avatar(avatar_key: str, user=__import__("fastapi").Depends(auth_
     return {"ok": True, "avatar_key": avatar_key}
 
 
+@app.post("/api/avatar/unequip")
+async def unequip_avatar(user=__import__("fastapi").Depends(auth_user)):
+    async with pool.acquire() as c:
+        await c.execute("DELETE FROM miniapp_avatar_equipped WHERE user_id=$1", user["id"])
+    return {"ok": True, "avatar_key": None}
+
+
 @app.get("/api/frames")
 async def list_frames(user=__import__("fastapi").Depends(auth_user)):
     async with pool.acquire() as c:
@@ -517,6 +525,63 @@ async def equip_frame(frame_key: str, user=__import__("fastapi").Depends(auth_us
                 equipped_at=NOW()
         """, user["id"], frame_key)
     return {"ok": True, "frame_key": frame_key}
+
+
+@app.post("/api/frame/unequip")
+async def unequip_frame(user=__import__("fastapi").Depends(auth_user)):
+    async with pool.acquire() as c:
+        await c.execute("DELETE FROM miniapp_frame_equipped WHERE user_id=$1", user["id"])
+    return {"ok": True, "frame_key": None}
+
+
+BLIND_BOXES = {
+    500: {"min": "rare", "max": "mystical", "weights": {"rare": 78, "mystical": 22}},
+    1000: {"min": "rare", "max": "crossverse", "weights": {"rare": 62, "mystical": 20, "legendary": 9, "divine": 4, "monster": 3, "crossverse": 2}},
+    2000: {"min": "mystical", "max": "cataphract", "weights": {"mystical": 58, "legendary": 20, "divine": 10, "monster": 6, "crossverse": 4, "cataphract": 2}},
+    3000: {"min": "divine", "max": "supreme", "weights": {"divine": 72, "monster": 14, "crossverse": 8, "cataphract": 5, "supreme": 1}},
+}
+
+@app.get("/api/boxes")
+async def list_boxes(user=__import__("fastapi").Depends(auth_user)):
+    return {"boxes": [{"price": price, "min": cfg["min"].title(), "max": cfg["max"].title(),
+                       "weights": cfg["weights"]} for price, cfg in BLIND_BOXES.items()]}
+
+@app.post("/api/box/open/{price}")
+async def open_box(price: int, user=__import__("fastapi").Depends(auth_user)):
+    cfg = BLIND_BOXES.get(price)
+    if not cfg:
+        raise HTTPException(404, "ဒီ Box မရှိပါ။")
+    # Main bot internal rarity names are converted to Mini App public names.
+    eligible = set(cfg["weights"])
+    async with pool.acquire() as c:
+        async with c.transaction():
+            account = await c.fetchrow("SELECT coins FROM users WHERE user_id=$1 FOR UPDATE", user["id"])
+            if not account:
+                raise HTTPException(404, "Bot account မတွေ့ပါ။")
+            balance = int(account["coins"] or 0)
+            if balance < price:
+                raise HTTPException(400, f"{price:,} Kachi လိုအပ်ပါတယ်။")
+            rows = await c.fetch(f"""
+                SELECT c.card_id, c.name, ({RARITY_CASE_SQL}) AS rarity
+                FROM cards c
+                WHERE ({RARITY_CASE_SQL}) = ANY($1::text[])
+            """, list(eligible))
+            by_rarity = {}
+            for row in rows:
+                by_rarity.setdefault(row["rarity"], []).append(row)
+            available_weights = {r: w for r, w in cfg["weights"].items() if by_rarity.get(r)}
+            if not available_weights:
+                raise HTTPException(409, "ဒီ Box အတွက် ရနိုင်တဲ့ Card မရှိသေးပါ။")
+            rarity = random.choices(list(available_weights), weights=list(available_weights.values()), k=1)[0]
+            card = random.choice(by_rarity[rarity])
+            await c.execute("UPDATE users SET coins=COALESCE(coins,0)-$1 WHERE user_id=$2", price, user["id"])
+            await c.execute("""
+                INSERT INTO user_cards(user_id, card_id, amount) VALUES($1,$2,1)
+                ON CONFLICT(user_id, card_id) DO UPDATE SET amount=user_cards.amount+1
+            """, user["id"], card["card_id"])
+            new_balance = balance - price
+    return {"ok": True, "price": price, "coins": new_balance,
+            "card_id": int(card["card_id"]), "name": card["name"], "rarity": rarity.title()}
 
 
 @app.post("/api/popular/{receiver_id}")
