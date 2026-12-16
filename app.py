@@ -143,6 +143,10 @@ async def startup():
                 frame_key TEXT NOT NULL,
                 equipped_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             );
+            CREATE TABLE IF NOT EXISTS miniapp_creator_frame_settings (
+                user_id BIGINT PRIMARY KEY,
+                enabled BOOLEAN NOT NULL DEFAULT TRUE
+            );
             CREATE TABLE IF NOT EXISTS miniapp_popular_totals (
                 user_id BIGINT PRIMARY KEY,
                 total BIGINT NOT NULL DEFAULT 0 CHECK (total >= 0)
@@ -156,6 +160,26 @@ async def startup():
             );
             CREATE INDEX IF NOT EXISTS idx_miniapp_popular_receiver
                 ON miniapp_popular_transactions(receiver_id);
+            CREATE TABLE IF NOT EXISTS miniapp_fun_room_members (
+                user_id BIGINT PRIMARY KEY,
+                room_id INTEGER NOT NULL CHECK (room_id > 0),
+                last_seen TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
+            CREATE INDEX IF NOT EXISTS idx_fun_room_active
+                ON miniapp_fun_room_members(room_id,last_seen);
+            CREATE TABLE IF NOT EXISTS miniapp_fun_messages (
+                id BIGSERIAL PRIMARY KEY,
+                room_id INTEGER NOT NULL,
+                user_id BIGINT NOT NULL,
+                message TEXT NOT NULL,
+                created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+            );
+            CREATE INDEX IF NOT EXISTS idx_fun_messages_room_id
+                ON miniapp_fun_messages(room_id,id);
+            CREATE TABLE IF NOT EXISTS miniapp_fun_steals (
+                user_id BIGINT PRIMARY KEY,
+                last_steal_at TIMESTAMPTZ NOT NULL
+            );
         """)
 
 @app.on_event("shutdown")
@@ -207,6 +231,9 @@ async def me(user=__import__("fastapi").Depends(auth_user)):
         equipped_frame = await c.fetchval(
             "SELECT frame_key FROM miniapp_frame_equipped WHERE user_id=$1", user["id"]
         )
+        creator_frame_enabled = await c.fetchval(
+            "SELECT enabled FROM miniapp_creator_frame_settings WHERE user_id=$1", user["id"]
+        )
     today = datetime.now(TZ).date()
     last = claim["last_claim_date"] if claim else None
     streak = claim["streak_day"] if claim else 0
@@ -226,6 +253,7 @@ async def me(user=__import__("fastapi").Depends(auth_user)):
         "coins": int(row["coins"] or 0),
         "animal": profile["animal"], "avatar_key": equipped_avatar,
         "frame_key": equipped_frame, "is_creator": user["id"] == CREATOR_USER_ID,
+        "creator_frame_enabled": True if creator_frame_enabled is None else bool(creator_frame_enabled),
         "score": int(stats["score"] or 0),
         "cards": int(stats["cards"] or 0), "popular": int(popular_total or 0),
         "rarities": rarity_details,
@@ -276,7 +304,8 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
                        THEN uc.amount ELSE 0 END),0)::BIGINT AS counted_cards,
                    COALESCE(p.total,0)::BIGINT AS popular,
                    ae.avatar_key AS avatar_key,
-                   fe.frame_key AS frame_key
+                   fe.frame_key AS frame_key,
+                   COALESCE(cf.enabled,TRUE) AS creator_frame_enabled
             FROM users u
             LEFT JOIN user_cards uc ON uc.user_id=u.user_id AND uc.amount > 0
             LEFT JOIN cards c ON c.card_id=uc.card_id
@@ -284,7 +313,8 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
             LEFT JOIN miniapp_profiles mp ON mp.user_id=u.user_id
             LEFT JOIN miniapp_avatar_equipped ae ON ae.user_id=u.user_id
             LEFT JOIN miniapp_frame_equipped fe ON fe.user_id=u.user_id
-            GROUP BY u.user_id,u.name,u.username,p.total,mp.animal,ae.avatar_key,fe.frame_key
+            LEFT JOIN miniapp_creator_frame_settings cf ON cf.user_id=u.user_id
+            GROUP BY u.user_id,u.name,u.username,p.total,mp.animal,ae.avatar_key,fe.frame_key,cf.enabled
             HAVING u.user_id=$1 OR COALESCE(SUM(uc.amount * ({POINTS_CASE_SQL})),0) > 0
             ORDER BY (u.user_id=$1) DESC, score DESC, counted_cards DESC, u.user_id ASC
             LIMIT 15
@@ -301,6 +331,7 @@ async def top(user=__import__("fastapi").Depends(auth_user)):
                 "username": r["username"], "animal": profile["animal"],
                 "avatar_key": r["avatar_key"], "frame_key": r["frame_key"],
                 "is_creator": int(r["user_id"]) == CREATOR_USER_ID,
+                "creator_frame_enabled": bool(r["creator_frame_enabled"]),
                 "score": int(r["score"]), "cards": int(r["counted_cards"]),
                 "popular": int(r["popular"])
             })
@@ -470,6 +501,18 @@ async def unequip_avatar(user=__import__("fastapi").Depends(auth_user)):
     return {"ok": True, "avatar_key": None}
 
 
+@app.post("/api/creator-frame/toggle")
+async def toggle_creator_frame(user=__import__("fastapi").Depends(auth_user)):
+    if user["id"] != CREATOR_USER_ID:
+        raise HTTPException(403, "ဒီ Frame ကို Creator တစ်ယောက်တည်းသာ ပြောင်းလဲနိုင်ပါတယ်။")
+    async with pool.acquire() as c:
+        enabled = await c.fetchval("""
+            INSERT INTO miniapp_creator_frame_settings(user_id,enabled) VALUES($1,FALSE)
+            ON CONFLICT(user_id) DO UPDATE SET enabled=NOT miniapp_creator_frame_settings.enabled
+            RETURNING enabled
+        """, user["id"])
+    return {"ok": True, "enabled": bool(enabled)}
+
 @app.get("/api/frames")
 async def list_frames(user=__import__("fastapi").Depends(auth_user)):
     async with pool.acquire() as c:
@@ -532,6 +575,136 @@ async def unequip_frame(user=__import__("fastapi").Depends(auth_user)):
     async with pool.acquire() as c:
         await c.execute("DELETE FROM miniapp_frame_equipped WHERE user_id=$1", user["id"])
     return {"ok": True, "frame_key": None}
+
+
+# Multiplayer Fun Room. Occupancy is DB-backed so a room has a hard 20-player cap.
+from fastapi import Body
+
+@app.get("/api/fun/rooms")
+async def fun_rooms(user=__import__("fastapi").Depends(auth_user)):
+    async with pool.acquire() as c:
+        await c.execute("DELETE FROM miniapp_fun_room_members WHERE last_seen < NOW() - INTERVAL '45 seconds'")
+        rows = await c.fetch("""
+            SELECT room_id, COUNT(*)::INT AS players
+            FROM miniapp_fun_room_members GROUP BY room_id ORDER BY room_id
+        """)
+    result = [{"room_id": int(r["room_id"]), "players": int(r["players"])} for r in rows]
+    if not result:
+        result = [{"room_id": 1, "players": 0}]
+    return {"rooms": result}
+
+@app.post("/api/fun/join/{requested_room}")
+async def fun_join(requested_room: int, user=__import__("fastapi").Depends(auth_user)):
+    if requested_room < 1:
+        raise HTTPException(400, "Room နံပါတ် မမှန်ပါ။")
+    async with pool.acquire() as c:
+        async with c.transaction():
+            await c.execute("SELECT pg_advisory_xact_lock(7940553702)")
+            await c.execute("DELETE FROM miniapp_fun_room_members WHERE last_seen < NOW() - INTERVAL '45 seconds'")
+            existing = await c.fetchrow("SELECT room_id FROM miniapp_fun_room_members WHERE user_id=$1", user["id"])
+            if existing:
+                room_id = int(existing["room_id"])
+                count = await c.fetchval("SELECT COUNT(*) FROM miniapp_fun_room_members WHERE room_id=$1", room_id)
+                if int(count) <= 20:
+                    await c.execute("UPDATE miniapp_fun_room_members SET last_seen=NOW() WHERE user_id=$1", user["id"])
+                    return {"ok": True, "room_id": room_id}
+                await c.execute("DELETE FROM miniapp_fun_room_members WHERE user_id=$1", user["id"])
+            count = await c.fetchval("SELECT COUNT(*) FROM miniapp_fun_room_members WHERE room_id=$1", requested_room)
+            if int(count or 0) < 20:
+                room_id = requested_room
+            else:
+                room_id = int(await c.fetchval("""
+                    SELECT gs.room_id FROM generate_series(1,10000) AS gs(room_id)
+                    WHERE NOT EXISTS(SELECT 1 FROM miniapp_fun_room_members m WHERE m.room_id=gs.room_id GROUP BY m.room_id HAVING COUNT(*) >= 20)
+                    ORDER BY gs.room_id LIMIT 1
+                """) or 1)
+            await c.execute("""
+                INSERT INTO miniapp_fun_room_members(user_id,room_id,last_seen) VALUES($1,$2,NOW())
+                ON CONFLICT(user_id) DO UPDATE SET room_id=EXCLUDED.room_id,last_seen=NOW()
+            """, user["id"], room_id)
+    return {"ok": True, "room_id": room_id}
+
+@app.get("/api/fun/room/{room_id}")
+async def fun_room_state(room_id: int, after: int = 0, user=__import__("fastapi").Depends(auth_user)):
+    async with pool.acquire() as c:
+        member = await c.fetchrow("SELECT room_id FROM miniapp_fun_room_members WHERE user_id=$1", user["id"])
+        if not member or int(member["room_id"]) != room_id:
+            raise HTTPException(403, "ဒီ Room ထဲမှာ မရှိတော့ပါ။ ပြန်ဝင်ပါ။")
+        await c.execute("UPDATE miniapp_fun_room_members SET last_seen=NOW() WHERE user_id=$1", user["id"])
+        members = await c.fetch("""
+            SELECT m.user_id, COALESCE(NULLIF(u.name,''),NULLIF(u.username,''),u.user_id::text) AS name,
+                   COALESCE(a.avatar_key,'') AS avatar_key, p.animal
+            FROM miniapp_fun_room_members m JOIN users u ON u.user_id=m.user_id
+            LEFT JOIN miniapp_avatar_equipped a ON a.user_id=m.user_id
+            LEFT JOIN miniapp_profiles p ON p.user_id=m.user_id
+            WHERE m.room_id=$1 AND m.last_seen >= NOW() - INTERVAL '45 seconds'
+            ORDER BY m.last_seen DESC LIMIT 20
+        """, room_id)
+        messages = await c.fetch("""
+            SELECT x.id,x.user_id,x.message,x.created_at,
+                   COALESCE(NULLIF(u.name,''),NULLIF(u.username,''),u.user_id::text) AS name,
+                   COALESCE(p.animal,'🐾') AS animal
+            FROM miniapp_fun_messages x JOIN users u ON u.user_id=x.user_id
+            LEFT JOIN miniapp_profiles p ON p.user_id=x.user_id
+            WHERE x.room_id=$1 AND x.id>$2 ORDER BY x.id ASC LIMIT 80
+        """, room_id, max(0, after))
+    return {
+        "members": [{"user_id": int(m["user_id"]), "name": m["name"],
+                     "avatar": m["animal"] or "🐾", "avatar_key": m["avatar_key"] or None} for m in members],
+        "messages": [{"id": int(m["id"]), "user_id": int(m["user_id"]),
+                      "name": m["name"], "avatar": m["animal"] or "🐾",
+                      "message": m["message"], "time": m["created_at"].astimezone(TZ).strftime('%H:%M')}
+                     for m in messages]
+    }
+
+@app.post("/api/fun/message/{room_id}")
+async def fun_send_message(room_id: int, payload: dict = Body(...), user=__import__("fastapi").Depends(auth_user)):
+    message = str(payload.get("message", "")).strip()
+    if not message or len(message) > 160:
+        raise HTTPException(400, "စာတိုကို 1 မှ 160 characters အတွင်း ပို့ပါ။")
+    async with pool.acquire() as c:
+        member = await c.fetchrow("SELECT room_id FROM miniapp_fun_room_members WHERE user_id=$1", user["id"])
+        if not member or int(member["room_id"]) != room_id:
+            raise HTTPException(403, "Room ထဲဝင်ပြီးမှ စာပို့နိုင်ပါတယ်။")
+        await c.execute("UPDATE miniapp_fun_room_members SET last_seen=NOW() WHERE user_id=$1", user["id"])
+        await c.execute("INSERT INTO miniapp_fun_messages(room_id,user_id,message) VALUES($1,$2,$3)",
+                        room_id, user["id"], message)
+        await c.execute("DELETE FROM miniapp_fun_messages WHERE room_id=$1 AND id NOT IN (SELECT id FROM miniapp_fun_messages WHERE room_id=$1 ORDER BY id DESC LIMIT 250)", room_id)
+    return {"ok": True}
+
+@app.post("/api/fun/leave/{room_id}")
+async def fun_leave(room_id: int, user=__import__("fastapi").Depends(auth_user)):
+    async with pool.acquire() as c:
+        await c.execute("DELETE FROM miniapp_fun_room_members WHERE user_id=$1 AND room_id=$2", user["id"], room_id)
+    return {"ok": True}
+
+@app.post("/api/fun/steal/{room_id}/{target_id}")
+async def fun_steal(room_id: int, target_id: int, user=__import__("fastapi").Depends(auth_user)):
+    sender_id = user["id"]
+    if sender_id == target_id:
+        raise HTTPException(400, "ကိုယ့်ဆီက ကိုယ် Kachi လုလို့မရပါ။")
+    async with pool.acquire() as c:
+        async with c.transaction():
+            await c.execute("SELECT pg_advisory_xact_lock($1)", min(sender_id, target_id))
+            members = await c.fetch("SELECT user_id FROM miniapp_fun_room_members WHERE room_id=$1 AND user_id=ANY($2::bigint[]) AND last_seen >= NOW()-INTERVAL '45 seconds'", room_id, [sender_id,target_id])
+            if len(members) != 2:
+                raise HTTPException(403, "နှစ်ယောက်စလုံး Room တစ်ခုတည်းမှာ ရှိရပါမယ်။")
+            previous = await c.fetchval("SELECT last_steal_at FROM miniapp_fun_steals WHERE user_id=$1 FOR UPDATE", sender_id)
+            if previous and (datetime.now(TZ) - previous.astimezone(TZ)).total_seconds() < 30:
+                raise HTTPException(429, "Kachi လုဖို့ 30 စက္ကန့် စောင့်ပါ။")
+            ids = sorted([sender_id,target_id])
+            accounts = await c.fetch("SELECT user_id,coins FROM users WHERE user_id=ANY($1::bigint[]) ORDER BY user_id FOR UPDATE",ids)
+            balances = {int(x['user_id']):int(x['coins'] or 0) for x in accounts}
+            if len(balances)!=2:
+                raise HTTPException(404,"Player account မတွေ့ပါ။")
+            won = random.random() < 0.5
+            amount = min(random.randint(10,30), balances[target_id]) if won else 0
+            if amount:
+                await c.execute("UPDATE users SET coins=coins-$1 WHERE user_id=$2",amount,target_id)
+                await c.execute("UPDATE users SET coins=COALESCE(coins,0)+$1 WHERE user_id=$2",amount,sender_id)
+            await c.execute("INSERT INTO miniapp_fun_steals(user_id,last_steal_at) VALUES($1,NOW()) ON CONFLICT(user_id) DO UPDATE SET last_steal_at=NOW()",sender_id)
+            await c.execute("INSERT INTO miniapp_fun_messages(room_id,user_id,message) VALUES($1,$2,$3)",room_id,sender_id,(f"🔫 {amount} Kachi လုယူနိုင်ခဲ့တယ်!" if won and amount else "😅 ဒီတစ်ခါ Kachi လုမအောင်မြင်ပါဘူး။"))
+    return {"ok":True,"amount":amount,"message":(f"🎉 အောင်မြင်တယ်! {amount} Kachi ရရှိခဲ့ပါတယ်။" if won and amount else "😅 ဒီတစ်ခါ မအောင်မြင်ပါဘူး။ 30 စက္ကန့်နောက်မှ ထပ်ကြိုးစားပါ။")}
 
 
 BLIND_BOXES = {
