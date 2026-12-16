@@ -116,7 +116,8 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 .frame-item:nth-child(4n+3) .frame-art{animation-duration:2.7s;filter:drop-shadow(0 0 8px #ff75c8)}
 .frame-item:nth-child(4n) .frame-art{animation-duration:3.8s;filter:drop-shadow(0 0 8px #a68cff)}
 .fun-hero{padding:18px;border-radius:17px;background:radial-gradient(circle at 85% 15%,#6e4dba66,transparent 35%),linear-gradient(130deg,#252347,#17263a 65%,#142b35);border:1px solid #625a91;box-shadow:0 12px 30px #0005}
-.fun-hero h2{margin:0 0 5px;font-size:21px}.room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
+.fun-hero h2{margin:0 0 5px;font-size:21px}.room-character{margin-top:13px;padding:12px;border:1px solid #454c6c;border-radius:14px;background:#20263a}.room-character label{display:block;font-size:12px;color:#dce3f8;margin-bottom:7px}.room-character select{width:100%;padding:11px;border-radius:10px;background:#141b2b;color:white;border:1px solid #4a526e}.room-character button{margin-top:8px;background:#343b55;color:#fff;border:1px solid #596487}
+.room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
 .room-card{padding:13px;border:1px solid #454c6c;border-radius:14px;background:linear-gradient(145deg,#292d46,#1b2030);text-align:left}
 .room-card b{display:block;font-size:15px}.room-card .sub{margin-top:5px}.room-card button{margin-top:10px;padding:10px;font-size:13px}
 .fun-chat{height:44vh;min-height:260px;max-height:460px;overflow:auto;padding:10px;border-radius:14px;background:#101522;border:1px solid #3c4560;margin-top:12px;display:flex;flex-direction:column;gap:8px}
@@ -129,13 +130,80 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 .steal-btn{background:linear-gradient(100deg,#ffbd5c,#ff6b75);color:#1b1520;margin-top:9px}.room-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
 @media(max-width:360px){.room-grid{grid-template-columns:1fr}.animal{width:68px;height:68px}}
 
+
+/* Avatar artwork always remains visible. Frames are CSS overlays, not opaque image layers. */
+.frame-wrap{position:relative!important;isolation:isolate;overflow:visible!important}
+.user-animal img:not(.frame-art),#myanimal img:not(.frame-art){position:relative!important;z-index:1!important;width:100%!important;height:100%!important;object-fit:cover!important;border-radius:50%!important;display:block}
+.frame-overlay{position:absolute;inset:-13%;z-index:4;pointer-events:none;border-radius:50%;border:3px solid var(--frame-a,#e7c45c);box-shadow:0 0 8px var(--frame-a,#e7c45c),0 0 18px var(--frame-b,#b95cff);animation:frameBreathe 2.4s ease-in-out infinite alternate}
+.frame-overlay:before{content:"";position:absolute;inset:-7px;border-radius:50%;border:2px dotted var(--frame-b,#55dfff);animation:frameOrbit 7s linear infinite}
+.frame-overlay:after{content:"✦　✧　✦";position:absolute;left:50%;top:-13px;transform:translateX(-50%);font-size:11px;letter-spacing:3px;color:var(--frame-b,#fff);text-shadow:0 0 7px var(--frame-b,#fff);white-space:nowrap;animation:frameSpark 1.5s ease-in-out infinite alternate}
+@keyframes frameBreathe{from{filter:brightness(.92);transform:scale(.98)}to{filter:brightness(1.3);transform:scale(1.04)}}
+@keyframes frameOrbit{to{transform:rotate(360deg)}}
+@keyframes frameSpark{from{opacity:.45;letter-spacing:2px}to{opacity:1;letter-spacing:4px}}
+.frame-overlay.creator{inset:-18%;border:4px solid transparent;background:linear-gradient(transparent,transparent) padding-box,conic-gradient(from 0deg,#ffcf4d,#ff55d4,#4deaff,#8dff8d,#ffcf4d) border-box;box-shadow:0 0 12px #e35cff,0 0 26px #39eaff;animation:creatorRing 5s linear infinite}
+.frame-overlay.creator:before{inset:-9px;border:2px dashed #f6d7ff;box-shadow:0 0 12px #d95cff;animation:frameOrbit 9s linear infinite}
+.frame-overlay.creator:after{content:"✦ ✧ ✦ ✧ ✦";top:-16px;color:#fff;text-shadow:0 0 5px #ff4de1,0 0 12px #43eaff}
+@keyframes creatorRing{to{filter:hue-rotate(360deg) brightness(1.25)}}
+.frame-overlay.royal_crown{--frame-a:#ffd45e;--frame-b:#fff0a8}
+.frame-overlay.dragon_aura{--frame-a:#ff684e;--frame-b:#ffbd55}
+.frame-overlay.ice_crown{--frame-a:#8deaff;--frame-b:#d8fbff}
+.frame-overlay.fire_demon{--frame-a:#ff4b45;--frame-b:#ffb13b}
+.frame-overlay.celestial_ring{--frame-a:#c9a0ff;--frame-b:#70eaff}
+.frame-overlay.butterfly_dream{--frame-a:#ff8bd8;--frame-b:#a8a0ff}
+.frame-overlay.rose_shadow{--frame-a:#ff668f;--frame-b:#ffb4cb}
+.frame-overlay.angel_wings{--frame-a:#fff0b0;--frame-b:#d7f5ff}
+.frame-overlay.thunder_strike{--frame-a:#8feaff;--frame-b:#c5a0ff}
+.frame-overlay.nature_spirit{--frame-a:#75f0a0;--frame-b:#d4ff8b}
+.frame-overlay.void_energy{--frame-a:#b16cff;--frame-b:#53e5ff}
+.frame-overlay.cyber_king{--frame-a:#45eaff;--frame-b:#ff5de1}
+.frame-overlay.phoenix_flame{--frame-a:#ff9c39;--frame-b:#ffdf62}
+.frame-overlay.crystal_prism{--frame-a:#9af7ff;--frame-b:#e2aaff}
+.frame-overlay.galaxy_star{--frame-a:#f5d7ff;--frame-b:#70dfff}
+.frame-preview{position:relative;overflow:visible!important;isolation:isolate}
+.frame-preview .frame-overlay{inset:-9%;}
+.frame-preview .frame-overlay:after{top:-14px}
+.user-animal .frame-overlay{inset:-14%}
+.user-card.first .user-animal .frame-overlay{inset:-13%}
+
+
+.frame-overlay.royal_crown{animation:crownRise 2.1s ease-in-out infinite alternate}.frame-overlay.royal_crown:after{content:"♛　✦　♛"}
+.frame-overlay.dragon_aura{animation:dragonPulse 1.7s ease-in-out infinite alternate}.frame-overlay.dragon_aura:after{content:"🔥　♜　🔥"}
+.frame-overlay.ice_crown{animation:iceGlint 2.6s ease-in-out infinite alternate}.frame-overlay.ice_crown:before{border-style:double;border-width:4px}
+.frame-overlay.fire_demon{animation:fireFlicker .8s ease-in-out infinite alternate}.frame-overlay.fire_demon:after{content:"♨　✦　♨"}
+.frame-overlay.celestial_ring{animation:celestialSpin 8s linear infinite}.frame-overlay.celestial_ring:before{border-style:solid;border-width:1px}
+.frame-overlay.butterfly_dream{animation:butterflyWave 2.2s ease-in-out infinite alternate}.frame-overlay.butterfly_dream:after{content:"🦋　✧　🦋"}
+.frame-overlay.rose_shadow{animation:rosePulse 2s ease-in-out infinite alternate}.frame-overlay.rose_shadow:after{content:"❀　✦　❀"}
+.frame-overlay.angel_wings{animation:angelGlow 3s ease-in-out infinite alternate}.frame-overlay.angel_wings:after{content:"⌁　✧　⌁"}
+.frame-overlay.thunder_strike{animation:thunderFlash 1.2s steps(2,end) infinite}.frame-overlay.thunder_strike:after{content:"ϟ　✦　ϟ"}
+.frame-overlay.nature_spirit{animation:natureDrift 3.2s ease-in-out infinite alternate}.frame-overlay.nature_spirit:after{content:"❧　✿　❧"}
+.frame-overlay.void_energy{animation:voidWarp 2.8s ease-in-out infinite alternate}.frame-overlay.void_energy:before{border-style:dashed}
+.frame-overlay.cyber_king{animation:cyberScan 1.6s linear infinite}.frame-overlay.cyber_king:after{content:"▰　◆　▰"}
+.frame-overlay.phoenix_flame{animation:phoenixRise 1.5s ease-in-out infinite alternate}.frame-overlay.phoenix_flame:after{content:"♨　♜　♨"}
+.frame-overlay.crystal_prism{animation:prismTurn 6s linear infinite}.frame-overlay.crystal_prism:before{border-style:double;border-width:5px}
+.frame-overlay.galaxy_star{animation:galaxyOrbit 10s linear infinite}.frame-overlay.galaxy_star:after{content:"✦　✧　✦"}
+@keyframes crownRise{to{transform:translateY(-3px) scale(1.04);filter:brightness(1.35)}}
+@keyframes dragonPulse{to{transform:scale(1.07);filter:drop-shadow(0 0 10px #ff5b35)}}
+@keyframes iceGlint{to{transform:rotate(4deg) scale(1.03);filter:brightness(1.5)}}
+@keyframes fireFlicker{to{transform:scale(1.06);filter:brightness(1.45)}}
+@keyframes celestialSpin{to{transform:rotate(360deg)}}
+@keyframes butterflyWave{to{transform:rotate(5deg) scale(1.05)}}
+@keyframes rosePulse{to{transform:scale(1.06);filter:brightness(1.4)}}
+@keyframes angelGlow{to{transform:scale(1.04);filter:drop-shadow(0 0 12px #fff)}}
+@keyframes thunderFlash{50%{filter:brightness(1.8);transform:scale(1.03)}}
+@keyframes natureDrift{to{transform:rotate(-4deg) scale(1.04)}}
+@keyframes voidWarp{to{transform:scale(.96) rotate(-4deg);filter:hue-rotate(80deg)}}
+@keyframes cyberScan{to{filter:hue-rotate(360deg) brightness(1.3)}}
+@keyframes phoenixRise{to{transform:translateY(-4px) scale(1.05);filter:brightness(1.55)}}
+@keyframes prismTurn{to{transform:rotate(360deg)}}
+@keyframes galaxyOrbit{to{transform:rotate(-360deg)}}
+
 [hidden]{display:none!important}
 </style></head>
 <body><main>
 <h1>💛 Kachi Mini App</h1><div class="sub" id="hello">Loading...</div>
 <section class="panel"><div class="row"><div><div class="sub">My Kachi Balance</div><div class="balance" id="coins">—</div></div><div>🪙</div></div></section>
 <section class="panel"><b>👤 My Profile</b><div class="myprofile"><div class="animal" id="myanimal"><span>🐾</span></div><div><div class="myname" id="myname">—</div><div class="username" id="myusername"></div><div class="creator-caption" id="creator-caption" hidden>✦ CREATER KAE LIXX ✦</div><button id="creator-frame-toggle" class="creator-button" hidden style="width:auto;padding:7px 10px;margin-top:7px;font-size:11px">Unequip Creator Frame</button><div class="stats" id="mystats">Loading profile...</div></div></div><details class="details"><summary>Rarity Points Details</summary><div id="rarities"></div></details></section>
-<section class="panel" id="main-menu"><button id="open-daily">🎁 Daily Reward</button><div style="height:10px"></div><button id="open-top" class="secondary">🌍 TOP🐌</button><div style="height:10px"></div><button id="open-avatar" class="secondary">🧼 Buy Avatar</button><div style="height:10px"></div><button id="open-frames" class="secondary">✨ Buy Avatar Frames</button><div style="height:10px"></div><button id="open-boxes" class="secondary">🎐 Blind Box</button></section>
+<section class="panel" id="main-menu"><button id="open-daily">🎁 Daily Reward</button><div style="height:10px"></div><button id="open-top" class="secondary">🌍 TOP🐌</button><div style="height:10px"></div><button id="open-avatar" class="secondary">🧼 Buy Avatar</button><div style="height:10px"></div><button id="open-frames" class="secondary">✨ Buy Avatar Frames</button><div style="height:10px"></div><button id="open-boxes" class="secondary">🎐 Blind Box</button><div style="height:10px"></div><button id="open-fun" class="creator-button">🔫 Fun Room · Multiplayer</button></section>
 <section class="panel" id="daily-view" hidden><div class="row"><b>🎁 Daily Reward</b><span class="sub" id="streak">Streak —</span></div><div class="days" id="days"></div><button id="claim">Claim Reward</button><div class="msg" id="claimmsg"></div><div class="pager"><button class="secondary" id="daily-back">← Back</button></div></section>
 <section class="panel" id="top-view" hidden><div class="row"><b>🌍 TOP🐌</b><span class="sub">Rarity Points</span></div><div class="sub" id="page-label" style="margin-top:8px">Top 1–3</div><div id="top" aria-live="polite"><div class="msg">Loading ranking...</div></div><div class="page-dots" id="page-dots"></div><div class="pager"><button class="secondary" id="back" disabled>← Back</button><button id="next">Next →</button></div><div class="msg">Popular🌹 တစ်ခုပေးရန် 50 Kachi ကျသင့်ပြီး လက်ခံသူက 30 Kachi ရရှိပါမယ်။ ကိုယ့်ကိုယ်ကို Popular ပြန်ပေးလို့မရပါ။</div><div class="pager"><button class="secondary" id="top-back">← Back</button></div></section>
 <section class="panel" id="frame-view" hidden><div class="row"><b>✨ Avatar Frame Shop</b><span class="sub" id="frame-balance">—</span></div><div class="sub" style="margin-top:6px">ဘောင်တိုင်းမှာ ကိုယ်ပိုင် Animation ပါမယ်။ Avatar ပုံကို မဖုံးဘဲ အနားမှာပဲ ပေါ်ပါမယ်။</div><div class="avatar-grid" id="frame-grid"></div><div class="msg" id="frame-msg"></div><div class="pager"><button class="secondary" id="frame-back">← Back</button></div></section>
@@ -145,6 +213,7 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 <section class="panel" id="fun-view" hidden>
  <div id="room-lobby">
   <div class="fun-hero"><h2>🔫 Kachi Fun Room</h2><div class="sub">အတူတူစကားပြော၊ Emoji ပို့ပြီး Kachi လုကစားကြမယ်။ Room တစ်ခန်း လူ 20 ယောက်အထိ။</div><div class="sub" id="fun-status" style="margin-top:9px">Active Rooms ကို ရှာနေပါတယ်...</div></div>
+  <div class="room-character"><label for="room-character-select">ကိုယ်ပိုင် Character ရွေးပါ</label><select id="room-character-select"><option value="🦊">🦊 Fox</option><option value="🐼">🐼 Panda</option><option value="🐻">🐻 Bear</option><option value="🐨">🐨 Koala</option><option value="🐯">🐯 Tiger</option><option value="🦁">🦁 Lion</option><option value="🐸">🐸 Frog</option><option value="🐵">🐵 Monkey</option><option value="🐰">🐰 Rabbit</option><option value="🐱">🐱 Cat</option><option value="🐶">🐶 Dog</option><option value="🐺">🐺 Wolf</option><option value="🦄">🦄 Unicorn</option><option value="🐧">🐧 Penguin</option><option value="🦉">🦉 Owl</option><option value="🦋">🦋 Butterfly</option><option value="🐢">🐢 Turtle</option><option value="🐬">🐬 Dolphin</option><option value="🦖">🦖 Dinosaur</option><option value="🐙">🐙 Octopus</option></select><button id="save-room-character" class="secondary">Save Character</button><div class="sub" id="character-msg"></div></div>
   <div class="room-grid" id="room-grid"></div><div class="msg" id="room-msg"></div>
  </div>
  <div id="room-chat-view" hidden>
@@ -188,23 +257,27 @@ async function loadTop(){const d=await api("/api/top");topUsers=d.top||[];render
 function avatarUrl(id){return `/api/avatar/${encodeURIComponent(id)}?v=1`}
 
 function setFrameOverlay(box,key,creator=false){
-  box.querySelectorAll('.frame-art').forEach(el=>el.remove());
+  box.querySelectorAll('.frame-overlay,.frame-art').forEach(el=>el.remove());
   if(!key&&!creator)return;
-  const img=document.createElement('img');img.className='frame-art'+(creator?' creator-frame-art':'');
-  img.alt='';img.onerror=()=>{img.remove();box.classList.add("frame-fallback")};img.src=creator?'/static/frames/creator_exclusive.png':`/static/frames/${encodeURIComponent(key)}.png`;
-  box.appendChild(img);
+  const overlay=document.createElement('div');
+  overlay.className='frame-overlay '+(creator?'creator':String(key).replace(/[^a-z0-9_-]/gi,''));
+  overlay.setAttribute('aria-hidden','true');
+  box.appendChild(overlay);
 }
 function applyCreatorFrame(){
   if(!meData)return;
   const creatorActive=!!meData.is_creator && meData.creator_frame_enabled!==false;
-  setFrameOverlay($("myanimal"),meData.frame_key,creatorActive);
-  $("creator-caption").hidden=!creatorActive;
-  const toggle=$("creator-frame-toggle");toggle.hidden=!meData.is_creator;toggle.textContent=creatorActive?"Unequip Creator Frame":"Equip Creator Frame";
+  setFrameOverlay($('myanimal'),meData.frame_key,creatorActive);
+  $('creator-caption').hidden=!creatorActive;
+  const toggle=$('creator-frame-toggle');
+  toggle.hidden=!meData.is_creator;
+  toggle.textContent=creatorActive?'Unequip Creator Frame':'Equip Creator Frame';
 }
 function loadAvatar(id,box){
-  const img=new Image();img.className="my-avatar";img.alt="Avatar";
-  img.onload=()=>{box.innerHTML="";box.appendChild(img);if(box.id==="myanimal")applyCreatorFrame()};
-  img.onerror=()=>{box.innerHTML="<span>🐾</span>";if(box.id==="myanimal")applyCreatorFrame()};
+  box.innerHTML='<span aria-hidden="true">🐾</span>';
+  const img=new Image();img.className='my-avatar';img.alt='Avatar';
+  img.onload=()=>{box.querySelector('img.my-avatar')?.remove();box.querySelector('span')?.remove();box.prepend(img);if(box.id==='myanimal')applyCreatorFrame()};
+  img.onerror=()=>{if(box.id==='myanimal')applyCreatorFrame()};
   if(meData?.avatar_key){img.src=`/static/avatars/${encodeURIComponent(meData.avatar_key)}.webp`;return;}
   const ownUser=tg?.initDataUnsafe?.user;
   const ownPhoto=ownUser&&Number(ownUser.id)===Number(id)?ownUser.photo_url:null;
@@ -217,8 +290,8 @@ function renderTop(){
   if(page>=totalPages)page=totalPages-1;
   const creatorHtml=creator?`<article class="user-card" style="--accent:#e46cff;border-color:#c35cff;background:linear-gradient(110deg,#39234d,#202333 65%,#171a26);box-shadow:0 0 22px #c45cff33">
     <div class="rank-medal">👑</div><div class="user-animal frame-wrap" style="--accent:#d85cff;border-color:#e46cff;box-shadow:0 0 18px #d85cff88">
-    <img src="${creator.avatar_key?`/static/avatars/${encodeURIComponent(creator.avatar_key)}.webp`:avatarUrl(creator.user_id)}" alt="" onerror="this.onerror=null;this.parentElement.textContent='🐾'">
-    ${creator.creator_frame_enabled===false?"":`<img class="frame-art creator-frame-art" src="/static/frames/creator_exclusive.png" alt="" onerror="this.remove();this.parentElement.classList.add('frame-fallback')">`}</div>
+    <img src="${creator.avatar_key?`/static/avatars/${encodeURIComponent(creator.avatar_key)}.webp`:avatarUrl(creator.user_id)}" alt="" onerror="this.onerror=null;this.remove();this.parentElement.insertAdjacentText('afterbegin','🐾')">
+    ${creator.creator_frame_enabled===false?'':`<div class="frame-overlay creator" aria-hidden="true"></div>`}</div>
     <div class="user-info"><div class="user-title">${escapeHtml(creator.name)}</div>${creator.username?`<div class="username">@${escapeHtml(creator.username)}</div>`:""}<div class="creator-top-tag">✦ CREATER KAE LIXX ✦</div><div class="user-stats">⭐ ${Number(creator.score).toLocaleString("en-US")} Rarity Points<br>🃏 ${creator.cards} Cards · 🌹 ${creator.popular} Popular</div></div>
     <button class="like" disabled>CREATER</button></article>`:"";
   const start=page*pageSize,users=ranked.slice(start,start+pageSize);
@@ -228,9 +301,9 @@ function renderTop(){
     const tier=rank===1?'first':rank===2?'second':rank===3?'third':'lower';
     const medal=rank===1?'👑':rank===2?'🥈':rank===3?'🥉':'#'+rank;
     const avatarSrc=u.avatar_key?`/static/avatars/${encodeURIComponent(u.avatar_key)}.webp`:avatarUrl(u.user_id);
-    const avatar=`<img src="${avatarSrc}" alt="" loading="lazy" onerror="this.onerror=null;this.parentElement.textContent='${escapeHtml(u.animal||"🐾")}'">`;
+    const avatar=`<img src="${avatarSrc}" alt="" loading="lazy" onerror="this.onerror=null;this.remove();this.parentElement.insertAdjacentText('afterbegin','${escapeHtml(u.animal||"🐾")}')">`;
     return `<article class="user-card ${tier}"><div class="rank-medal">${medal}</div>
-      <div class="user-animal rank-${rank} frame-wrap">${avatar}${u.frame_key?`<img class="frame-art" src="/static/frames/${encodeURIComponent(u.frame_key)}.png" alt="" onerror="this.remove();this.parentElement.classList.add('frame-fallback')">`:""}</div>
+      <div class="user-animal rank-${rank} frame-wrap">${avatar}${u.frame_key?`<div class="frame-overlay ${escapeHtml(u.frame_key)}" aria-hidden="true"></div>`:""}</div>
       <div class="user-info"><div class="user-title">${escapeHtml(u.name)}</div>${u.username?`<div class="username">@${escapeHtml(u.username)}</div>`:""}
       <div class="tag">${rank===1?'CHAMPION':rank===2?'ELITE COLLECTOR':rank===3?'LEGENDARY COLLECTOR':'TOP '+rank+' COLLECTOR'}</div>
       <div class="user-stats">⭐ ${Number(u.score).toLocaleString("en-US")} Rarity Points<br>🃏 ${u.cards} Cards · 🌹 ${u.popular} Popular</div></div>
@@ -281,7 +354,7 @@ async function loadFrameShop(){
     $("frame-balance").textContent=money(data.coins);
     $("frame-grid").innerHTML=(data.frames||[]).map(f=>`
       <article class="avatar-item frame-item">
-        <div class="frame-preview frame-wrap"><span>🐾</span><img class="frame-art" src="${f.image}" alt="" onerror="this.remove();this.parentElement.classList.add('frame-fallback')"></div>
+        <div class="frame-preview frame-wrap"><span>🐾</span><div class="frame-overlay ${escapeHtml(f.key)}" aria-hidden="true"></div></div>
         <div class="avatar-name">${escapeHtml(f.name)}</div>
         <div class="avatar-tier">${escapeHtml(f.tier)}</div>
         <div class="avatar-price">${money(f.price)}</div>
@@ -327,7 +400,7 @@ window.equipAvatar=async(key,btn)=>{
 
 // Fun Room: REST polling keeps chat and occupancy in sync across app instances.
 function stopFunPolling(){if(chatPoll){clearInterval(chatPoll);chatPoll=null}}
-async function loadFunRooms(){stopFunPolling();$("room-lobby").hidden=false;$("room-chat-view").hidden=true;$("room-msg").textContent="Room တွေကို ချိတ်ဆက်နေပါတယ်...";
+async function loadFunRooms(){stopFunPolling();$("room-lobby").hidden=false;$("room-chat-view").hidden=true;$("room-msg").textContent="Room တွေကို ချိတ်ဆက်နေပါတယ်...";if(meData?.animal)$("room-character-select").value=meData.animal;
  try{const d=await api('/api/fun/rooms');$("fun-status").textContent=`လက်ရှိ ${d.rooms.length} ခန်း · Room တစ်ခန်း 20 ယောက်`;const rooms=d.rooms.length?d.rooms:[{room_id:1,players:0}];$("room-grid").innerHTML=rooms.map(r=>`<article class="room-card"><b>🎮 Room ${r.room_id}</b><div class="sub">👥 ${r.players}/20 Players</div><div class="sub">${r.players>=20?'Room Full':'Join လုပ်နိုင်သည်'}</div><button ${''} onclick="joinFunRoom(${r.room_id})">${r.players>=20?'Next Room':'Join Room'}</button></article>`).join('')||'<div class="sub">အခုအချိန် Room မရှိသေးပါ။ ပထမဆုံး Room ကို ဝင်နိုင်ပါတယ်။</div>';
  $("room-msg").textContent="Room တစ်ခုရွေးပြီး ဝင်လိုက်ပါ။";
  }catch(e){$("room-msg").textContent=e.message}}
@@ -346,6 +419,7 @@ $("steal-kachi").onclick=async()=>{const btn=$("steal-kachi");const targetId=$("
 $("leave-room").onclick=async()=>{stopFunPolling();try{await api(`/api/fun/leave/${funRoom}`,{method:'POST'})}catch{}funRoom=null;await loadFunRooms()};
 $("fun-back").onclick=async()=>{if(funRoom){try{await api(`/api/fun/leave/${funRoom}`,{method:'POST'})}catch{}funRoom=null}stopFunPolling();showView('menu')};
 $("open-fun").onclick=()=>showView('fun');
+$("save-room-character").onclick=async()=>{const b=$("save-room-character");b.disabled=true;try{await api('/api/fun/character',{method:'POST',body:JSON.stringify({animal:$("room-character-select").value})});$("character-msg").textContent='Character သိမ်းပြီးပါပြီ။';}catch(e){$("character-msg").textContent=e.message;}finally{b.disabled=false}};
 $("creator-frame-toggle").onclick=async()=>{const b=$("creator-frame-toggle");b.disabled=true;try{const d=await api('/api/creator-frame/toggle',{method:'POST'});meData.creator_frame_enabled=d.enabled;applyCreatorFrame();await loadTop();}catch(e){alert(e.message)}finally{b.disabled=false}};
 
 $("open-daily").onclick=()=>showView("daily");
