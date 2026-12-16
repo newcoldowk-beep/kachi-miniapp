@@ -13,7 +13,7 @@ main{max-width:560px;margin:auto;padding:18px 15px 35px}h1{font-size:23px;margin
 .day{background:#262936;border:1px solid var(--line);border-radius:11px;padding:10px 5px;text-align:center;font-size:12px}.day strong{display:block;font-size:15px;margin-top:4px}.day.active{border-color:var(--gold);color:var(--gold)}
 button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-weight:800;padding:13px 16px;font-size:15px;width:100%}button:disabled{opacity:.42}
 .msg{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}.myprofile{display:flex;align-items:center;gap:13px;margin-top:13px;padding:12px;background:#242631;border-radius:14px}
-.animal{width:62px;height:62px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:50%;font-size:36px;background:#343744;border:2px solid var(--gold)}
+.animal{width:76px;height:76px;display:flex;align-items:center;justify-content:center;flex:0 0 auto;border-radius:50%;font-size:36px;background:#343744;border:2px solid var(--gold)}
 .myname{font-weight:800;font-size:16px;overflow-wrap:anywhere}.stats{font-size:12px;color:var(--muted);line-height:1.7;margin-top:4px}
 .details{margin-top:12px;background:#242631;border-radius:12px;padding:11px}.details summary{font-weight:700;cursor:pointer}.rarity-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:7px 0;border-bottom:1px solid var(--line)}.rarity-row:last-child{border:0}
 .user-card{display:flex;align-items:center;gap:12px;padding:12px;margin-top:10px;border:1px solid var(--line);border-radius:15px;background:#20232d}.user-card.first{border-color:#80652e;background:linear-gradient(110deg,#3a3221,#20232d)}
@@ -30,7 +30,7 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 .user-card.third{--accent:#ff777d;border-color:#a94b58;background:linear-gradient(115deg,#4a2830,#28232a 62%,#1b1d26)}
 .user-card.lower{--accent:#5ee18d}
 .user-animal{width:58px;height:58px;position:relative;display:flex;align-items:center;justify-content:center;border-radius:50%;font-size:30px;background:#343744;border:2px solid #858899;flex:0 0 auto;z-index:1;overflow:visible}
-.user-animal img,.my-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block}
+.user-animal img,.my-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%;display:block;position:relative;z-index:1}
 .user-animal.rank-1{border-color:#ffd45d;box-shadow:0 0 0 4px #ffd45d22,0 0 22px #ffd45d88}
 .user-animal.rank-2{border-color:#a9d9ff;box-shadow:0 0 0 4px #a9d9ff22,0 0 18px #a9d9ff77}
 .user-animal.rank-3{border-color:#ff777d;box-shadow:0 0 0 4px #ff777d22,0 0 18px #ff777d77}
@@ -68,8 +68,8 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 
 /* Real illustrated avatar frames */
 .frame-wrap{position:relative;isolation:isolate;overflow:visible!important}
-.frame-art{position:absolute;left:50%;top:50%;width:148%;height:148%;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;z-index:5;max-width:none;border-radius:0!important}
-.creator-frame-art{width:178%;height:178%;animation:creatorFloat 2.5s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px #d95cff) drop-shadow(0 0 13px #35eaff)}
+.frame-art{position:absolute;left:50%;top:50%;width:126%;height:126%;transform:translate(-50%,-50%);object-fit:contain;pointer-events:none;z-index:2;max-width:none;border-radius:0!important;mix-blend-mode:normal}
+.creator-frame-art{width:142%;height:142%;animation:creatorFloat 2.5s ease-in-out infinite alternate;filter:drop-shadow(0 0 8px #d95cff) drop-shadow(0 0 13px #35eaff)}
 @keyframes creatorFloat{from{transform:translate(-50%,-50%) scale(.98)}to{transform:translate(-50%,-50%) scale(1.04)}}
 .creator-caption{font-size:12px;font-weight:1000;letter-spacing:1px;background:linear-gradient(90deg,#ffcf4d,#ff62dc,#5cecff,#a7ff70,#ffcf4d);background-size:250% auto;color:transparent;background-clip:text;-webkit-background-clip:text;animation:creatorText 2.5s linear infinite}
 @keyframes creatorText{to{background-position:250% center}}
@@ -84,7 +84,7 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 .avatar-item .secondary{background:#343744;color:#fff;border:1px solid var(--line)}
 .frame-item{position:relative;overflow:hidden}
 .frame-preview{position:relative;width:100px;height:100px;border-radius:50%;margin:4px auto 10px;background:#303443;border:2px solid #52596b;display:grid;place-items:center;font-size:30px}
-.frame-preview .frame-art{width:145%;height:145%}.frame-fallback{border:3px solid #e7c45c!important;box-shadow:0 0 0 4px #e7c45c33,0 0 22px #c45cff99,0 0 34px #43dfff66!important}.frame-preview.frame-fallback{background:radial-gradient(circle,#40365b,#202536)}
+.frame-preview .frame-art{width:128%;height:128%;z-index:2}.frame-fallback{border:3px solid #e7c45c!important;box-shadow:0 0 0 4px #e7c45c33,0 0 22px #c45cff99,0 0 34px #43dfff66!important}.frame-preview.frame-fallback{background:radial-gradient(circle,#40365b,#202536)}
 .username{font-size:12px;color:#aab0c3;margin-top:2px}
 .creator-top-tag{display:inline-block;margin-top:4px;padding:3px 8px;border-radius:20px;font-size:10px;font-weight:900;color:#111;background:linear-gradient(90deg,#ffd45d,#ff62dc,#5cecff,#9dff79,#ffd45d);background-size:250% auto;animation:creatorText 3s linear infinite}
 .box-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:13px}
@@ -97,23 +97,73 @@ button{border:0;border-radius:12px;background:var(--gold);color:#171717;font-wei
 .box-result{margin-top:14px;padding:14px;border:1px solid #d4b45c;border-radius:14px;background:#302b20;text-align:center}
 .sound-toggle{position:fixed;right:14px;bottom:18px;z-index:30;width:48px;height:48px;border-radius:50%;padding:0;background:#282b39;color:#fff;border:1px solid #6c6680;box-shadow:0 4px 20px #0008}
 
+
+/* Premium animated frames: motion stays on the transparent frame, never over the avatar. */
+.frame-art{transform-origin:center;filter:drop-shadow(0 0 5px #f7d36b88);animation:frameGlow 2.8s ease-in-out infinite alternate}
+@keyframes frameGlow{from{filter:drop-shadow(0 0 3px #7be7ff88);transform:translate(-50%,-50%) scale(.985)}to{filter:drop-shadow(0 0 10px #ff71e788);transform:translate(-50%,-50%) scale(1.025)}}
+.frame-preview .frame-art{animation:framePreviewMotion 3s ease-in-out infinite alternate}
+@keyframes framePreviewMotion{from{transform:translate(-50%,-50%) rotate(-2deg) scale(.97)}to{transform:translate(-50%,-50%) rotate(2deg) scale(1.04)}}
+.user-animal .frame-art,.frame-preview .frame-art{z-index:0}
+.frame-preview span{position:relative;z-index:1}
+.creator-frame-art{z-index:0!important;mix-blend-mode:screen;filter:drop-shadow(0 0 5px #d95cff) drop-shadow(0 0 11px #35eaff)!important}
+#myanimal{position:relative;z-index:1;overflow:visible!important}
+#myanimal .my-avatar{z-index:1}
+#myanimal .frame-art{z-index:0}
+.frame-item{overflow:visible;border-color:#4b526e;background:linear-gradient(145deg,#282d45,#171b2a)}
+.frame-preview{overflow:visible!important;isolation:isolate}
+.frame-item:nth-child(4n+1) .frame-art{animation-duration:2.2s}
+.frame-item:nth-child(4n+2) .frame-art{animation-duration:3.4s;filter:drop-shadow(0 0 8px #69dcff)}
+.frame-item:nth-child(4n+3) .frame-art{animation-duration:2.7s;filter:drop-shadow(0 0 8px #ff75c8)}
+.frame-item:nth-child(4n) .frame-art{animation-duration:3.8s;filter:drop-shadow(0 0 8px #a68cff)}
+.fun-hero{padding:18px;border-radius:17px;background:radial-gradient(circle at 85% 15%,#6e4dba66,transparent 35%),linear-gradient(130deg,#252347,#17263a 65%,#142b35);border:1px solid #625a91;box-shadow:0 12px 30px #0005}
+.fun-hero h2{margin:0 0 5px;font-size:21px}.room-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-top:13px}
+.room-card{padding:13px;border:1px solid #454c6c;border-radius:14px;background:linear-gradient(145deg,#292d46,#1b2030);text-align:left}
+.room-card b{display:block;font-size:15px}.room-card .sub{margin-top:5px}.room-card button{margin-top:10px;padding:10px;font-size:13px}
+.fun-chat{height:44vh;min-height:260px;max-height:460px;overflow:auto;padding:10px;border-radius:14px;background:#101522;border:1px solid #3c4560;margin-top:12px;display:flex;flex-direction:column;gap:8px}
+.chat-bubble{max-width:88%;align-self:flex-start;padding:9px 11px;border-radius:13px 13px 13px 4px;background:#292f45;overflow-wrap:anywhere;font-size:13px}
+.chat-bubble.mine{align-self:flex-end;background:linear-gradient(120deg,#58468a,#315d78);border-radius:13px 13px 4px 13px}
+.chat-name{font-size:10px;color:#c5cbe0;font-weight:800;margin-bottom:3px}.chat-time{font-size:9px;color:#b5bdd0;margin-top:4px;text-align:right}
+.room-members{display:flex;gap:7px;overflow:auto;padding:9px 0}.member-chip{white-space:nowrap;padding:6px 9px;border-radius:20px;background:#292d40;border:1px solid #454b65;font-size:11px}
+.chat-compose{display:flex;gap:7px;margin-top:9px}.chat-compose input{min-width:0;flex:1;background:#252a3d;color:#fff;border:1px solid #4a526e;border-radius:11px;padding:12px;font-size:14px}
+.chat-compose button{width:auto;padding:11px 14px}.emoji-row{display:flex;gap:7px;overflow:auto;margin-top:8px}.emoji-row button{width:auto;min-width:39px;padding:8px;background:#30364b;color:white}
+.steal-btn{background:linear-gradient(100deg,#ffbd5c,#ff6b75);color:#1b1520;margin-top:9px}.room-header{display:flex;align-items:center;justify-content:space-between;gap:10px}
+@media(max-width:360px){.room-grid{grid-template-columns:1fr}.animal{width:68px;height:68px}}
+
 [hidden]{display:none!important}
 </style></head>
 <body><main>
 <h1>💛 Kachi Mini App</h1><div class="sub" id="hello">Loading...</div>
 <section class="panel"><div class="row"><div><div class="sub">My Kachi Balance</div><div class="balance" id="coins">—</div></div><div>🪙</div></div></section>
-<section class="panel"><b>👤 My Profile</b><div class="myprofile"><div class="animal" id="myanimal"><span>🐾</span></div><div><div class="myname" id="myname">—</div><div class="username" id="myusername"></div><div class="creator-caption" id="creator-caption" hidden>✦ CREATER KAE LIXX ✦</div><div class="stats" id="mystats">Loading profile...</div></div></div><details class="details"><summary>Rarity Points Details</summary><div id="rarities"></div></details></section>
+<section class="panel"><b>👤 My Profile</b><div class="myprofile"><div class="animal" id="myanimal"><span>🐾</span></div><div><div class="myname" id="myname">—</div><div class="username" id="myusername"></div><div class="creator-caption" id="creator-caption" hidden>✦ CREATER KAE LIXX ✦</div><button id="creator-frame-toggle" class="creator-button" hidden style="width:auto;padding:7px 10px;margin-top:7px;font-size:11px">Unequip Creator Frame</button><div class="stats" id="mystats">Loading profile...</div></div></div><details class="details"><summary>Rarity Points Details</summary><div id="rarities"></div></details></section>
 <section class="panel" id="main-menu"><button id="open-daily">🎁 Daily Reward</button><div style="height:10px"></div><button id="open-top" class="secondary">🌍 TOP🐌</button><div style="height:10px"></div><button id="open-avatar" class="secondary">🧼 Buy Avatar</button><div style="height:10px"></div><button id="open-frames" class="secondary">✨ Buy Avatar Frames</button><div style="height:10px"></div><button id="open-boxes" class="secondary">🎐 Blind Box</button></section>
 <section class="panel" id="daily-view" hidden><div class="row"><b>🎁 Daily Reward</b><span class="sub" id="streak">Streak —</span></div><div class="days" id="days"></div><button id="claim">Claim Reward</button><div class="msg" id="claimmsg"></div><div class="pager"><button class="secondary" id="daily-back">← Back</button></div></section>
 <section class="panel" id="top-view" hidden><div class="row"><b>🌍 TOP🐌</b><span class="sub">Rarity Points</span></div><div class="sub" id="page-label" style="margin-top:8px">Top 1–3</div><div id="top" aria-live="polite"><div class="msg">Loading ranking...</div></div><div class="page-dots" id="page-dots"></div><div class="pager"><button class="secondary" id="back" disabled>← Back</button><button id="next">Next →</button></div><div class="msg">Popular🌹 တစ်ခုပေးရန် 50 Kachi ကျသင့်ပြီး လက်ခံသူက 30 Kachi ရရှိပါမယ်။ ကိုယ့်ကိုယ်ကို Popular ပြန်ပေးလို့မရပါ။</div><div class="pager"><button class="secondary" id="top-back">← Back</button></div></section>
-<section class="panel" id="frame-view" hidden><div class="row"><b>✨ Avatar Frame Shop</b><span class="sub" id="frame-balance">—</span></div><div class="sub" style="margin-top:6px">ဘောင်ကို ဝယ်ပြီး Equip လုပ်ပါ။ Profile နဲ့ TOP မှာပါ ပေါ်ပါမယ်။</div><div class="avatar-grid" id="frame-grid"></div><div class="msg" id="frame-msg"></div><div class="pager"><button class="secondary" id="frame-back">← Back</button></div></section>
+<section class="panel" id="frame-view" hidden><div class="row"><b>✨ Avatar Frame Shop</b><span class="sub" id="frame-balance">—</span></div><div class="sub" style="margin-top:6px">ဘောင်တိုင်းမှာ ကိုယ်ပိုင် Animation ပါမယ်။ Avatar ပုံကို မဖုံးဘဲ အနားမှာပဲ ပေါ်ပါမယ်။</div><div class="avatar-grid" id="frame-grid"></div><div class="msg" id="frame-msg"></div><div class="pager"><button class="secondary" id="frame-back">← Back</button></div></section>
 <section class="panel" id="box-view" hidden><div class="row"><b>🎐 Kachi Blind Box</b><span class="sub" id="box-balance">—</span></div><div class="sub" style="margin-top:6px">Kachi နဲ့ Box ရွေးပြီး Card တစ်ကဒ် ရယူပါ။</div><div class="box-grid" id="box-grid"></div><details class="details"><summary>📜 Box Rules</summary><div id="box-rules"></div><div class="msg">Rarity မြင့်လေလေ ရရှိနိုင်ခြေ နည်းလေလေ။ ရနိုင်တဲ့ Card မရှိတဲ့ Rarity ကို အလိုအလျောက် ကျော်ပြီး ရှိတဲ့ Card များထဲမှသာ ရွေးချယ်ပေးမယ်။</div></details><div id="box-stage-wrap" hidden><div class="box-stage"><div class="box-emoji">🎁</div><b id="box-selected-title">Box</b><div class="sub" id="box-selected-range"></div><div style="height:12px"></div><button id="box-open-btn">🎐 Open Box</button></div><div id="box-result" class="box-result" hidden></div></div><div class="msg" id="box-msg"></div><div class="pager"><button class="secondary" id="box-back">← Back</button></div></section>
 <section class="panel" id="avatar-view" hidden><div class="row"><b>🧼 Buy Avatar</b><span class="sub" id="avatar-balance">—</span></div><div class="sub" style="margin-top:6px">ဝယ်ထားတဲ့ Avatar ကို Equip လုပ်ရင် Top Ranking မှာလည်း အားလုံးမြင်ရပါမယ်။</div><div class="avatar-grid" id="avatar-grid"></div><div class="msg" id="avatar-msg"></div><div class="pager"><button class="secondary" id="avatar-back">← Back</button></div></section>
+
+<section class="panel" id="fun-view" hidden>
+ <div id="room-lobby">
+  <div class="fun-hero"><h2>🔫 Kachi Fun Room</h2><div class="sub">အတူတူစကားပြော၊ Emoji ပို့ပြီး Kachi လုကစားကြမယ်။ Room တစ်ခန်း လူ 20 ယောက်အထိ။</div><div class="sub" id="fun-status" style="margin-top:9px">Active Rooms ကို ရှာနေပါတယ်...</div></div>
+  <div class="room-grid" id="room-grid"></div><div class="msg" id="room-msg"></div>
+ </div>
+ <div id="room-chat-view" hidden>
+  <div class="room-header"><div><b id="room-title">Room 1</b><div class="sub" id="room-count">0/20 Players</div></div><button id="leave-room" class="secondary" style="width:auto;padding:9px 12px">Leave</button></div>
+  <div class="room-members" id="room-members"></div>
+  <div class="fun-chat" id="fun-chat" aria-live="polite"></div>
+  <div class="emoji-row" id="emoji-row"><button>😀</button><button>😂</button><button>😍</button><button>🔥</button><button>💛</button><button>😭</button><button>🎉</button><button>🐱</button><button>🌹</button></div>
+  <div class="chat-compose"><input id="chat-input" maxlength="160" placeholder="Message..." autocomplete="off"><button id="send-chat">Send</button></div>
+  <div style="margin-top:10px"><div class="sub" style="margin-bottom:5px">Kachi လုမယ့် Player</div><select id="steal-target" style="width:100%;padding:11px;border-radius:11px;background:#252a3d;color:#fff;border:1px solid #4a526e"><option value="">Player ရွေးပါ</option></select></div>
+  <button id="steal-kachi" class="steal-btn">🔫 Kachi လုမယ်</button>
+  <div class="msg" id="steal-msg">အခန်းထဲက Player တစ်ယောက်ကို ရွေးပြီး Kachi လုနိုင်ပါတယ်။</div>
+ </div>
+ <div class="pager"><button class="secondary" id="fun-back">← Back</button></div>
+</section>
 </main><button id="sound-toggle" class="sound-toggle" aria-label="Toggle music">🔊</button>
 <script>
 const tg=window.Telegram?.WebApp;tg?.ready();tg?.expand();
 const initData=tg?.initData||"";const headers={"Content-Type":"application/json","X-Telegram-Init-Data":initData};
-const rewards=[100,150,200,250,300,350,500];const $=id=>document.getElementById(id);let meData=null,topUsers=[],page=0;
+const rewards=[100,150,200,250,300,350,500];const $=id=>document.getElementById(id);let meData=null,topUsers=[],page=0,funRoom=null,chatAfter=0,chatPoll=null,roomMembers=[];
 function money(n){return Number(n||0).toLocaleString("en-US")+" Kachi"}
 // Original synthesized UI sounds and a gentle ambient loop. Audio starts after the first user gesture (browser policy).
 let audioCtx=null,musicOn=true,musicTimer=null,noteIndex=0;
@@ -146,9 +196,10 @@ function setFrameOverlay(box,key,creator=false){
 }
 function applyCreatorFrame(){
   if(!meData)return;
-  const creatorActive=!!meData.is_creator;
+  const creatorActive=!!meData.is_creator && meData.creator_frame_enabled!==false;
   setFrameOverlay($("myanimal"),meData.frame_key,creatorActive);
   $("creator-caption").hidden=!creatorActive;
+  const toggle=$("creator-frame-toggle");toggle.hidden=!meData.is_creator;toggle.textContent=creatorActive?"Unequip Creator Frame":"Equip Creator Frame";
 }
 function loadAvatar(id,box){
   const img=new Image();img.className="my-avatar";img.alt="Avatar";
@@ -167,7 +218,7 @@ function renderTop(){
   const creatorHtml=creator?`<article class="user-card" style="--accent:#e46cff;border-color:#c35cff;background:linear-gradient(110deg,#39234d,#202333 65%,#171a26);box-shadow:0 0 22px #c45cff33">
     <div class="rank-medal">👑</div><div class="user-animal frame-wrap" style="--accent:#d85cff;border-color:#e46cff;box-shadow:0 0 18px #d85cff88">
     <img src="${creator.avatar_key?`/static/avatars/${encodeURIComponent(creator.avatar_key)}.webp`:avatarUrl(creator.user_id)}" alt="" onerror="this.onerror=null;this.parentElement.textContent='🐾'">
-    <img class="frame-art creator-frame-art" src="/static/frames/creator_exclusive.png" alt="" onerror="this.remove();this.parentElement.classList.add('frame-fallback')"></div>
+    ${creator.creator_frame_enabled===false?"":`<img class="frame-art creator-frame-art" src="/static/frames/creator_exclusive.png" alt="" onerror="this.remove();this.parentElement.classList.add('frame-fallback')">`}</div>
     <div class="user-info"><div class="user-title">${escapeHtml(creator.name)}</div>${creator.username?`<div class="username">@${escapeHtml(creator.username)}</div>`:""}<div class="creator-top-tag">✦ CREATER KAE LIXX ✦</div><div class="user-stats">⭐ ${Number(creator.score).toLocaleString("en-US")} Rarity Points<br>🃏 ${creator.cards} Cards · 🌹 ${creator.popular} Popular</div></div>
     <button class="like" disabled>CREATER</button></article>`:"";
   const start=page*pageSize,users=ranked.slice(start,start+pageSize);
@@ -197,6 +248,9 @@ function showView(view){
   $("avatar-view").hidden=view!=="avatar";
   $("frame-view").hidden=view!=="frames";
   $("box-view").hidden=view!=="boxes";
+  $("fun-view").hidden=view!=="fun";
+  if(view==="fun")loadFunRooms();
+  if(view!=="fun")stopFunPolling();
   if(view==="boxes")loadBoxes();
   if(view==="top")loadTop().catch(e=>{$("top").innerHTML=`<div class="msg">${escapeHtml(e.message)}</div>`});
   if(view==="avatar")loadAvatarShop();
@@ -227,7 +281,7 @@ async function loadFrameShop(){
     $("frame-balance").textContent=money(data.coins);
     $("frame-grid").innerHTML=(data.frames||[]).map(f=>`
       <article class="avatar-item frame-item">
-        <div class="frame-preview frame-wrap">🐾<img class="frame-art" src="${f.image}" alt="" onerror="this.remove();this.parentElement.classList.add('frame-fallback')"></div>
+        <div class="frame-preview frame-wrap"><span>🐾</span><img class="frame-art" src="${f.image}" alt="" onerror="this.remove();this.parentElement.classList.add('frame-fallback')"></div>
         <div class="avatar-name">${escapeHtml(f.name)}</div>
         <div class="avatar-tier">${escapeHtml(f.tier)}</div>
         <div class="avatar-price">${money(f.price)}</div>
@@ -270,6 +324,30 @@ window.equipAvatar=async(key,btn)=>{
   try{await api("/api/avatar/equip/"+encodeURIComponent(key),{method:"POST"});await load();await loadAvatarShop();await loadTop();$("avatar-msg").textContent="Avatar ကို တပ်ဆင်ပြီးပါပြီ။ Top မှာလည်း ပေါ်ပါပြီ။"}
   catch(e){$("avatar-msg").textContent=e.message;btn.disabled=false}
 };
+
+// Fun Room: REST polling keeps chat and occupancy in sync across app instances.
+function stopFunPolling(){if(chatPoll){clearInterval(chatPoll);chatPoll=null}}
+async function loadFunRooms(){stopFunPolling();$("room-lobby").hidden=false;$("room-chat-view").hidden=true;$("room-msg").textContent="Room တွေကို ချိတ်ဆက်နေပါတယ်...";
+ try{const d=await api('/api/fun/rooms');$("fun-status").textContent=`လက်ရှိ ${d.rooms.length} ခန်း · Room တစ်ခန်း 20 ယောက်`;const rooms=d.rooms.length?d.rooms:[{room_id:1,players:0}];$("room-grid").innerHTML=rooms.map(r=>`<article class="room-card"><b>🎮 Room ${r.room_id}</b><div class="sub">👥 ${r.players}/20 Players</div><div class="sub">${r.players>=20?'Room Full':'Join လုပ်နိုင်သည်'}</div><button ${''} onclick="joinFunRoom(${r.room_id})">${r.players>=20?'Next Room':'Join Room'}</button></article>`).join('')||'<div class="sub">အခုအချိန် Room မရှိသေးပါ။ ပထမဆုံး Room ကို ဝင်နိုင်ပါတယ်။</div>';
+ $("room-msg").textContent="Room တစ်ခုရွေးပြီး ဝင်လိုက်ပါ။";
+ }catch(e){$("room-msg").textContent=e.message}}
+window.joinFunRoom=async(id)=>{try{const d=await api('/api/fun/join/'+id,{method:'POST'});funRoom=d.room_id;chatAfter=0;$("room-lobby").hidden=true;$("room-chat-view").hidden=false;$("room-title").textContent='🔫 Fun Room '+funRoom;$("fun-chat").innerHTML='';await pollFunRoom();stopFunPolling();chatPoll=setInterval(()=>pollFunRoom().catch(()=>{}),1800)}catch(e){$("room-msg").textContent=e.message;await loadFunRooms()}};
+async function pollFunRoom(){if(!funRoom)return;const d=await api(`/api/fun/room/${funRoom}?after=${chatAfter}`);roomMembers=d.members||[];$("room-count").textContent=`${roomMembers.length}/20 Players`;
+ $("room-members").innerHTML=roomMembers.map(m=>`<span class="member-chip">${m.avatar_key?`<img src="/static/avatars/${encodeURIComponent(m.avatar_key)}.webp" style="width:22px;height:22px;vertical-align:middle;border-radius:50%;object-fit:cover">`:escapeHtml(m.avatar||'🐾')} ${escapeHtml(m.name)}${Number(m.user_id)===Number(meData?.user_id)?' · You':''}</span>`).join('');
+ const targetSelect=$("steal-target"),oldTarget=targetSelect.value;targetSelect.innerHTML='<option value="">Player ရွေးပါ</option>'+roomMembers.filter(m=>Number(m.user_id)!==Number(meData?.user_id)).map(m=>`<option value="${m.user_id}">${escapeHtml(m.name)}</option>`).join('');if(oldTarget&&roomMembers.some(m=>String(m.user_id)===oldTarget))targetSelect.value=oldTarget;
+ for(const m of d.messages||[]){chatAfter=Math.max(chatAfter,m.id);const node=document.createElement('div');node.className='chat-bubble'+(Number(m.user_id)===Number(meData?.user_id)?' mine':'');const nm=document.createElement('div');nm.className='chat-name';nm.textContent=(m.avatar||'🐾')+' '+m.name;const body=document.createElement('div');body.textContent=m.message;const tm=document.createElement('div');tm.className='chat-time';tm.textContent=m.time;node.append(nm,body,tm);$("fun-chat").appendChild(node)}
+ if((d.messages||[]).length){const box=$("fun-chat");box.scrollTop=box.scrollHeight}
+}
+async function sendFunMessage(value){const message=String(value||'').trim();if(!message||!funRoom)return;$("chat-input").value='';try{await api(`/api/fun/message/${funRoom}`,{method:'POST',body:JSON.stringify({message})});await pollFunRoom()}catch(e){$("steal-msg").textContent=e.message}}
+$("send-chat").onclick=()=>sendFunMessage($("chat-input").value);
+$("chat-input").addEventListener('keydown',e=>{if(e.key==='Enter')sendFunMessage($("chat-input").value)});
+$("emoji-row").addEventListener('click',e=>{if(e.target.tagName==='BUTTON'){$("chat-input").value+=e.target.textContent;$("chat-input").focus()}});
+$("steal-kachi").onclick=async()=>{const btn=$("steal-kachi");const targetId=$("steal-target").value;if(!targetId){$("steal-msg").textContent='Kachi လုမယ့် Player ကို အရင်ရွေးပါ။';return}const target=roomMembers.find(m=>String(m.user_id)===String(targetId));if(!target)return;if(!confirm(`${target.name} ဆီက Kachi လုမှာ သေချာပါသလား?`))return;btn.disabled=true;try{const d=await api(`/api/fun/steal/${funRoom}/${targetId}`,{method:'POST'});$("steal-msg").textContent=d.message;await load();await pollFunRoom()}catch(e){$("steal-msg").textContent=e.message}finally{btn.disabled=false}};
+$("leave-room").onclick=async()=>{stopFunPolling();try{await api(`/api/fun/leave/${funRoom}`,{method:'POST'})}catch{}funRoom=null;await loadFunRooms()};
+$("fun-back").onclick=async()=>{if(funRoom){try{await api(`/api/fun/leave/${funRoom}`,{method:'POST'})}catch{}funRoom=null}stopFunPolling();showView('menu')};
+$("open-fun").onclick=()=>showView('fun');
+$("creator-frame-toggle").onclick=async()=>{const b=$("creator-frame-toggle");b.disabled=true;try{const d=await api('/api/creator-frame/toggle',{method:'POST'});meData.creator_frame_enabled=d.enabled;applyCreatorFrame();await loadTop();}catch(e){alert(e.message)}finally{b.disabled=false}};
+
 $("open-daily").onclick=()=>showView("daily");
 $("open-top").onclick=()=>showView("top");
 $("open-avatar").onclick=()=>showView("avatar");
