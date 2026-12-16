@@ -580,6 +580,19 @@ async def unequip_frame(user=__import__("fastapi").Depends(auth_user)):
 # Multiplayer Fun Room. Occupancy is DB-backed so a room has a hard 20-player cap.
 from fastapi import Body
 
+@app.post("/api/fun/character")
+async def fun_set_character(payload: dict = Body(...), user=__import__("fastapi").Depends(auth_user)):
+    animal = str(payload.get("animal", ""))
+    if animal not in ANIMALS:
+        raise HTTPException(400, "ရွေးချယ်ထားတဲ့ Character မမှန်ပါ။")
+    async with pool.acquire() as c:
+        await c.execute("""
+            INSERT INTO miniapp_profiles(user_id,animal) VALUES($1,$2)
+            ON CONFLICT(user_id) DO UPDATE SET animal=EXCLUDED.animal
+        """, user["id"], animal)
+    return {"ok": True, "animal": animal}
+
+
 @app.get("/api/fun/rooms")
 async def fun_rooms(user=__import__("fastapi").Depends(auth_user)):
     async with pool.acquire() as c:
